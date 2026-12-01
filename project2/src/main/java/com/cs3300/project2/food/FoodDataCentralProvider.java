@@ -19,14 +19,14 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.List;
 
-/** Server-side USDA API adapter. Spring's default singleton scope shares the client per app instance. */
+/** Server-side USDA API adapter. All requests go through the {@link FoodDataCentralClient} singleton. */
 @Component
 public class FoodDataCentralProvider implements FoodNutritionProvider {
-    private static final String API = "https://api.nal.usda.gov/fdc/v1";
+    private static final String API = FoodDataCentralClient.API_BASE_URL;
     private final String apiKey;
     private final JsonMapper json;
     private final FoodDataCentralMapper mapper;
-    private final HttpClient http = HttpClient.newBuilder().followRedirects(HttpClient.Redirect.NORMAL).build();
+    private final HttpClient http = FoodDataCentralClient.getInstance().http();
     private final TimedCache<List<FoodSearchResult>> searchCache = new TimedCache<>(256, Duration.ofHours(1).toMillis());
     private final TimedCache<FoodDetails> detailsCache = new TimedCache<>(512, Duration.ofHours(24).toMillis());
 
