@@ -44,10 +44,19 @@ cd project2
 
 From the `project2` directory, export the Firebase configuration and start Spring Boot:
 
+### Linux/MacOS
 ```bash
 export FIREBASE_WEB_API_KEY=your-firebase-web-api-key
 export FIREBASE_DATABASE_URL=https://your-database-name.your-region.firebasedatabase.app
 export FDC_API_KEY=your-data-gov-api-key
+
+./mvnw spring-boot:run
+```
+### Windows
+``` pwsh
+$env:FIREBASE_WEB_API_KEY="your-firebase-web-api-key"
+$env:FIREBASE_DATABASE_URL="https://your-database-name.your-region.firebasedatabase.app"
+$env:FDC_API_KEY="your-data-gov-api-key"
 
 ./mvnw spring-boot:run
 ```
