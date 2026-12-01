@@ -3,20 +3,56 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Welcome · Gather</title>
+    <meta name="theme-color" content="#f6f2e9">
+    <title>Welcome to Gather</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="app.css">
 </head>
-<body data-page="welcome">
-<main class="auth-page" hidden>
-    <section class="card auth-card welcome-card">
-        <h1>Gather</h1>
-        <p class="muted">Organize your ingredients and keep track of your saved meals.</p>
-        <div class="welcome-actions">
-            <a class="button-link" href="/login.html">Log in</a>
-            <a class="button-link secondary-link" href="/signup.html">Sign up</a>
+<body data-page="welcome" class="welcome-body">
+<main class="welcome-page" hidden>
+    <header class="welcome-header">
+        <a class="brand" href="/Welcome.html" aria-label="Gather home">
+            <span class="brand-mark" aria-hidden="true">g</span>
+            <span>Gather</span>
+        </a>
+        <p>Make room for good food.</p>
+    </header>
+
+    <section class="welcome-hero" aria-labelledby="welcome-title">
+        <div class="welcome-copy">
+            <p class="eyebrow">A LITTLE MORE PREP, A LOT LESS GUESSWORK</p>
+            <h1 id="welcome-title">Your kitchen,<br><span>all coming together.</span></h1>
+            <p class="welcome-description">Keep track of what’s in your pantry, save the meals you love, and make a weekly plan that puts your ingredients to work.</p>
+            <div class="welcome-actions">
+                <a class="button-link welcome-primary" href="/signup.html">Get started <span aria-hidden="true">→</span></a>
+                <a class="welcome-login" href="/login.html">Already have an account? <strong>Log in</strong></a>
+            </div>
+            <p class="welcome-reassurance"><span aria-hidden="true">✳</span> Your pantry and plans, together in one place.</p>
+        </div>
+
+        <div class="welcome-art" aria-label="A simple illustration of a meal plan and fresh ingredients" role="img">
+            <div class="art-sun"></div>
+            <div class="art-leaf art-leaf-one"></div>
+            <div class="art-leaf art-leaf-two"></div>
+            <div class="art-tomato"><span></span></div>
+            <div class="art-carrot"><span></span></div>
+            <div class="art-card">
+                <div class="art-card-top"><span>THIS WEEK</span><span class="art-sparkle">✳</span></div>
+                <div class="art-meal"><span class="art-day">MON</span><span class="art-dot dot-green"></span><span>Roasted veggie bowls</span></div>
+                <div class="art-meal"><span class="art-day">TUE</span><span class="art-dot dot-orange"></span><span>Tomato &amp; lentil soup</span></div>
+                <div class="art-meal"><span class="art-day">WED</span><span class="art-dot dot-yellow"></span><span>Golden pantry pasta</span></div>
+                <div class="art-note"><span aria-hidden="true">✓</span> Uses what you already have</div>
+            </div>
+            <span class="art-caption">Good things are growing.</span>
         </div>
     </section>
+
+    <section class="welcome-benefits" aria-label="What you can do with Gather">
+        <article><span class="benefit-icon pantry-icon" aria-hidden="true">▤</span><div><h2>Know what’s on hand</h2><p>Keep your ingredients and expiry dates in view.</p></div></article>
+        <article><span class="benefit-icon meal-icon" aria-hidden="true">✳</span><div><h2>Keep the good recipes</h2><p>Save favorite meals with the ingredients you need.</p></div></article>
+        <article><span class="benefit-icon plan-icon" aria-hidden="true">↗</span><div><h2>Make a plan that fits</h2><p>Build a week around your pantry and priorities.</p></div></article>
+    </section>
+    <footer class="welcome-footer">A calmer way to bring it all to the table.</footer>
 </main>
 <script src="auth.js"></script>
 </body>
