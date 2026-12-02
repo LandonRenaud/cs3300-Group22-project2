@@ -189,6 +189,19 @@
             label);
     }
 
+    function decrementButton(item) {
+        const button = el("button", { type: "button", class: "small secondary", title: "Used one" }, "−1");
+        if (item.quantity < 1) {
+            button.disabled = true;
+            button.setAttribute("aria-disabled", "true");
+        } else {
+            button.addEventListener("click", () => run(() => api(`/api/ingredients/${item.id}/quantity`, {
+                method: "PATCH", body: JSON.stringify({ delta: -1 }),
+            })));
+        }
+        return button;
+    }
+
     function render() {
         rows.replaceChildren(...ingredients.map((item) => el("tr", {},
             el("td", {}, el("button", { type: "button", class: "ingredient-name", onclick: () => showIngredientFacts(item) }, item.name)),
@@ -196,7 +209,7 @@
             el("td", {}, expiryBadge(item)),
             el("td", {}, `${formatNumber(item.nutritionPerUnit.calories)} kcal (${item.nutritionBasis?.label || `per ${item.unit}`})`),
             el("td", { class: "controls" },
-                el("button", { class: "small secondary", title: "Used one", onclick: () => run(() => api(`/api/ingredients/${item.id}/quantity`, { method: "PATCH", body: JSON.stringify({ delta: -1 }) })) }, "−1"),
+                decrementButton(item),
                 el("button", { class: "small secondary", title: "Bought one more", onclick: () => run(() => api(`/api/ingredients/${item.id}/quantity`, { method: "PATCH", body: JSON.stringify({ delta: 1 }) })) }, "+1"),
                 el("button", { class: "small secondary", onclick: () => startEdit(item) }, "Edit"),
                 el("button", { class: "small danger", onclick: () => run(() => api(`/api/ingredients/${item.id}`, { method: "DELETE" })) }, "Remove"),
