@@ -4,7 +4,7 @@
 
 The app uses Java 21 and Maven. The Maven wrapper is included, so a separate Maven installation is not required.
 
-### 1. Configure Firebase once
+### 1. Set up and Configure Firebase
 
 Use the Firebase project attached to the same Google Cloud project as the website:
 
