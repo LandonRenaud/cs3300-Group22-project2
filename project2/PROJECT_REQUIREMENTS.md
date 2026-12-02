@@ -22,7 +22,7 @@ This project must implement 3 design patterns. The team has designated 3 design 
 
 1. Singleton - database objects, and other API entry-point style objects shall be implemented in singleton pattern
 
-2. Factory - Many of the features produce copies of information which can be represented as ojects, which might include things like foods/ingredients, meal plans, recipies, and more. The creation of new objects should be managed by factory classes which produce these
+2. Factory - Many of the features produce copies of information which can be represented as objects, which might include things like foods/ingredients, meal plans, recipes, and more. The creation of new objects should be managed by factory classes which produce these
 
 3. Strategy pattern - Since this app supports meal plan generation, there can be multiple different algorithms for generating different types of meal plans, such as prioritizing expiring ingredients, selecting meals based on nutritional info, etc.
 
