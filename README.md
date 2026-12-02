@@ -4,10 +4,17 @@
 
 The app uses Java 21 and Maven. The Maven wrapper is included, so a separate Maven installation is not required.
 
-### 1. Configure Firebase once
+### 1. Set up and Configure Firebase
 
-Use the Firebase project attached to the same Google Cloud project as the website:
+### Create a Firebase Project
+1. Log in to [Firebase Console](https://console.firebase.google.com/ "Firebase Console")  
+2. Click **Get Started > Create a new Firebase Project**  
+3. Enter a project name, then click continue  
+4. *Optional:* Enable Gemini in Firebase  
+5. *Optional:* Enable Google Analytics for this project  
+6. Click **Create Project**
 
+### Create a Realtime Database and Enable Email/Password Authentication
 1. In Firebase Console, enable **Authentication > Sign-in method > Email/Password**.
 2. Create a **Realtime Database** instance. Copy its database URL from the Realtime Database page; it looks like `https://<database-name>.<region>.firebasedatabase.app` or `https://<database-name>-default-rtdb.firebaseio.com`.
 3. In **Realtime Database > Rules**, publish rules that restrict each user's data to their authenticated Firebase UID:
