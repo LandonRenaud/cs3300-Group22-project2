@@ -100,6 +100,14 @@ table { width: 100%; border-collapse: collapse; }
 th, td { text-align: left; padding: 8px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 th { font-size: 0.8rem; color: var(--muted); font-weight: 600; }
 td.controls { display: flex; gap: 6px; justify-content: flex-end; }
+#ingredient-rows button[aria-disabled="true"] {
+    background: var(--border);
+    border-color: var(--border);
+    color: var(--muted);
+    cursor: not-allowed;
+    filter: none;
+    transform: none;
+}
 
 .muted { color: var(--muted); }
 .error { color: var(--danger); }
