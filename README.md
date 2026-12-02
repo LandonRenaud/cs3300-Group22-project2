@@ -22,7 +22,7 @@ The app uses Java 21 and Maven. The Maven wrapper is included, so a separate Mav
 3. Create database
 4. Choose United States (us-central1) for the Realtime Database location 
 5. Start in locked mode
-6. Enable
+6. Click enable
 3. Save the database reference URL from the Realtime Database under Data; it looks like `https://<database-name>.<region>.firebasedatabase.app` or `https://<database-name>-default-rtdb.firebaseio.com`. You will use this url to connect to the database
 ### Update the Database Rules
 1. In **Realtime Database > Rules**, replace the existing rules with the code below. These rules restrict each user's data to their authenticated Firebase UID  
@@ -41,14 +41,18 @@ The app uses Java 21 and Maven. The Maven wrapper is included, so a separate Mav
      }
    }
    ```  
-3. Publish
-4. The app stores data at `/users/{uid}/ingredients/{id}` and `/users/{uid}/meals/{id}`. The backend sends the signed-in user's Firebase ID token with each Realtime Database REST request, so these rules are enforced.
-### Get and Save API Keys
+3. Click publish. The app stores data at `/users/{uid}/ingredients/{id}` and `/users/{uid}/meals/{id}`. The backend sends the signed-in user's Firebase ID token with each Realtime Database REST request, so these rules are enforced.
+### Get API Keys
 #### Setup the App
-5. Copy the Firebase **Web API key** from **Settings > General**. The backend uses it for Firebase email/password signup, login, and token refresh. Keep it in an environment variable; do not put it in the frontend or commit it.
-5. Get a free USDA FoodData Central API key from [api.data.gov](https://api.data.gov/signup/). The server uses it for food autocomplete and nutrition lookups; keep it server-side.
-
-### 2. Build the project
+1. In Firebase Console, **Settings > General > Your Apps > Web**
+2. Enter an app nickname. Do not set up Firebase Hosting for this app
+3. Click register app
+4. Continue to console
+5. Copy the Firebase **API key** in **Your apps**. The backend uses it for Firebase email/password signup, login, and token refresh. Keep it in an environment variable; do not put it in the frontend or commit it.
+#### Get a free USDA FoodData Central API key from [api.data.gov](https://api.data.gov/signup/)
+1. Sign up to receive an API key
+1. Save the API key. The server uses it for food autocomplete and nutrition lookups; keep it server-side
+## Build the project
 
 From the repository root, move into `project2` and run the Maven wrapper:
 
@@ -57,7 +61,7 @@ cd project2
 ./mvnw clean package
 ```
 
-### 3. Set Firebase configuration and start Spring Boot
+### Set Firebase configuration and start Spring Boot
 
 From the `project2` directory, export the Firebase configuration and start Spring Boot:
 
