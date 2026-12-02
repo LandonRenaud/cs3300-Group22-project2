@@ -1,10 +1,10 @@
 ﻿# cs3300-Group22-project2
 
-## Build and run locally
+## Build and Run Locally
 
 The app uses Java 21 and Maven. The Maven wrapper is included, so a separate Maven installation is not required.
 
-### 1. Set up and Configure Firebase
+## Set up and Configure Firebase
 
 ### Create a Firebase Project
 1. Log in to [Firebase Console](https://console.firebase.google.com/ "Firebase Console")  
@@ -18,8 +18,14 @@ The app uses Java 21 and Maven. The Maven wrapper is included, so a separate Mav
 1. In Firebase Console, click **Product categories > Security > Authentication**
 2. **Sign-in method > Native providers > Email/Password > Enable > Save**
 ### Create a Realtime Database
-2. In Firebase Console, **Product categories > Databases & Storage > Realtime Database** instance. Copy its database URL from the Realtime Database page; it looks like `https://<database-name>.<region>.firebasedatabase.app` or `https://<database-name>-default-rtdb.firebaseio.com`.
-3. In **Realtime Database > Rules**, publish rules that restrict each user's data to their authenticated Firebase UID:
+2. In Firebase Console, **Product categories > Databases & Storage > Realtime Database**
+3. Create database
+4. Choose United States (us-central1) for the Realtime Database location 
+5. Start in locked mode
+6. Enable
+3. Save the database reference URL from the Realtime Database under Data; it looks like `https://<database-name>.<region>.firebasedatabase.app` or `https://<database-name>-default-rtdb.firebaseio.com`. You will use this url to connect to the database
+### Update the Database Rules
+1. In **Realtime Database > Rules**, replace the existing rules with the code below. These rules restrict each user's data to their authenticated Firebase UID  
 
    ```json
    {
@@ -34,10 +40,12 @@ The app uses Java 21 and Maven. The Maven wrapper is included, so a separate Mav
        }
      }
    }
-   ```
-
-   The app stores data at `/users/{uid}/ingredients/{id}` and `/users/{uid}/meals/{id}`. The backend sends the signed-in user's Firebase ID token with each Realtime Database REST request, so these rules are enforced.
-4. Copy the Firebase **Web API key** from **Project settings > General**. The backend uses it for Firebase email/password signup, login, and token refresh. Keep it in an environment variable; do not put it in the frontend or commit it.
+   ```  
+3. Publish
+4. The app stores data at `/users/{uid}/ingredients/{id}` and `/users/{uid}/meals/{id}`. The backend sends the signed-in user's Firebase ID token with each Realtime Database REST request, so these rules are enforced.
+### Get and Save API Keys
+#### Setup the App
+5. Copy the Firebase **Web API key** from **Settings > General**. The backend uses it for Firebase email/password signup, login, and token refresh. Keep it in an environment variable; do not put it in the frontend or commit it.
 5. Get a free USDA FoodData Central API key from [api.data.gov](https://api.data.gov/signup/). The server uses it for food autocomplete and nutrition lookups; keep it server-side.
 
 ### 2. Build the project
