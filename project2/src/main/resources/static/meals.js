@@ -49,7 +49,7 @@
             foodSearch,
             el("input", { "data-field": "quantity", type: "number", min: "0", step: "any", "aria-label": "Quantity" }),
             el("input", { "data-field": "unit", placeholder: "unit", "aria-label": "Unit" }),
-            el("button", { type: "button", class: "small danger", onclick: () => row.remove() }, "✕"),
+            el("button", { type: "button", class: "small danger", "aria-label": "Remove ingredient", onclick: () => row.remove() }, "✕"),
         );
         row.querySelector('[data-field="name"]').value = item.name;
         row.querySelector('[data-field="quantity"]').value = item.quantity;
