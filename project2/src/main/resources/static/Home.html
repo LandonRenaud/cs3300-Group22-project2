@@ -3,29 +3,33 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f2e9">
     <title>Gather | Pantry & Planner</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="app.css">
 </head>
 <body data-page="home">
 <header hidden class="app-header">
-    <a class="brand" href="/Home.html" aria-label="Gather home"><span class="brand-mark">g</span><span>gather</span></a>
+    <a class="brand" href="/Home.html" aria-label="Gather home"><span class="brand-mark" aria-hidden="true">g</span><span>gather</span></a>
     <nav class="primary-nav" aria-label="Main navigation">
         <button class="nav-tab active" type="button" data-view="pantry" aria-current="page">Pantry</button>
         <button class="nav-tab" type="button" data-view="planner">Planner</button>
     </nav>
-    <div class="account"><button id="logout" class="small secondary">Log out</button></div>
+    <div class="account">
+        <button type="button" class="theme-toggle" aria-pressed="false" hidden>Dark mode</button>
+        <button id="logout" class="small secondary">Log out</button>
+    </div>
 </header>
 
 <main id="home-content" hidden>
     <section id="pantry-view" class="app-view">
         <div class="page-intro">
-            <p class="eyebrow">YOUR KITCHEN, IN SYNC</p>
             <h1>Your pantry</h1>
             <p class="muted">Keep track of what you have and what needs using soon.</p>
         </div>
         <section id="ingredients" class="workspace-section">
-        <div class="section-heading"><div><p class="eyebrow">INVENTORY</p><h2>Food on hand</h2></div><a class="jump-link" href="#add-food">+ Add food</a></div>
+        <div class="section-heading"><h2>Food on hand</h2><a class="jump-link" href="#add-food">+ Add food</a></div>
 
         <form id="ingredient-form" class="card form-card">
             <div class="form-heading" id="add-food"><h3>Add to your pantry</h3><p class="muted">Include an expiry date to get useful freshness reminders.</p></div>
@@ -68,18 +72,22 @@
         </form>
 
         <div class="card inventory-card">
-            <div class="inventory-heading"><div><h3>Pantry inventory</h3><p class="muted">Your saved foods, quantities and freshness.</p></div><span class="inventory-label">LIVE INVENTORY</span></div>
-            <table>
-                <thead>
-                <tr>
-                    <th>Food</th><th>On hand</th><th>Expiry</th><th>Calories (per nutrition basis)</th><th></th>
-                </tr>
-                </thead>
-                <tbody id="ingredient-rows"></tbody>
-            </table>
-            <p id="expiry-summary" class="need"></p>
-            <p id="ingredient-empty" class="muted">No ingredients yet. Add what you bought above.</p>
-            <p id="nutrition-total" class="muted"></p>
+            <h3 class="inventory-heading" id="inventory-heading">Pantry inventory</h3>
+            <div class="inventory-table" role="region" aria-labelledby="inventory-heading" tabindex="0">
+                <table>
+                    <thead>
+                    <tr>
+                        <th>Food</th><th>On hand</th><th>Expiry</th><th>Calories (per nutrition basis)</th><th></th>
+                    </tr>
+                    </thead>
+                    <tbody id="ingredient-rows"></tbody>
+                </table>
+            </div>
+            <div class="inventory-summary">
+                <p id="expiry-summary" class="need"></p>
+                <p id="ingredient-empty" class="muted">No ingredients yet. Add what you bought above.</p>
+                <p id="nutrition-total" class="muted"></p>
+            </div>
         </div>
         <dialog id="nutrition-dialog" class="nutrition-dialog" aria-labelledby="nutrition-dialog-title">
             <div class="dialog-header"><h3 id="nutrition-dialog-title">Nutrition facts</h3><button id="nutrition-dialog-close" type="button" class="secondary">Close</button></div>
@@ -90,7 +98,6 @@
 
     <section id="planner-view" class="app-view" hidden>
         <div class="page-intro">
-            <p class="eyebrow">MAKE THE MOST OF WHAT YOU HAVE</p>
             <h1>Your planner</h1>
             <p class="muted">Save your meals, map out the week, and see what you need to shop for.</p>
         </div>
@@ -99,7 +106,7 @@
             <button class="planner-tab" type="button" data-section="weekly-plan" role="tab" aria-selected="false">Weekly plan</button>
         </div>
     <section id="meals" class="workspace-section planner-section">
-        <div class="section-heading"><div><p class="eyebrow">YOUR RECIPES</p><h2>Saved meals</h2></div></div>
+        <div class="section-heading"><h2>Saved meals</h2></div>
 
         <form id="meal-form" class="card">
             <input type="hidden" name="id">
@@ -132,7 +139,7 @@
     </section>
 
     <section id="weekly-plan" class="workspace-section planner-section" hidden>
-        <div class="section-heading"><div><p class="eyebrow">PLAN AHEAD</p><h2>Weekly plan</h2></div></div>
+        <div class="section-heading"><h2>Weekly plan</h2></div>
         <p class="muted">Plan one saved recipe per day. Recipes may repeat. Generating or saving a plan does not change your inventory.</p>
         <form id="weekly-plan-form" class="card">
             <div class="row">

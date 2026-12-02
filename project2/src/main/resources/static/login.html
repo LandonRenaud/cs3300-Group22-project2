@@ -3,25 +3,36 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f2e9">
     <title>Log in · Gather</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="app.css">
 </head>
 <body data-page="login">
 <main class="auth-page" hidden>
-    <section class="card auth-card">
-        <h1>Log in</h1>
-        <p class="muted">Sign in to see your pantry and saved meals.</p>
-        <form id="login-form">
-            <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
-            <label>Password <input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
-            <div class="actions">
-                <button type="submit">Log in</button>
-            </div>
-        </form>
-        <p id="auth-error" class="error" role="alert"></p>
-        <p class="auth-links"><a href="/Welcome.html">Welcome</a> · <a href="/signup.html">Create an account</a></p>
-    </section>
+    <header class="welcome-header">
+        <a class="brand" href="/Welcome.html" aria-label="Gather home">
+            <span class="brand-mark" aria-hidden="true">g</span>
+            <span>gather</span>
+        </a>
+        <button type="button" class="theme-toggle" aria-pressed="false" hidden>Dark mode</button>
+    </header>
+    <div class="auth-layout">
+        <section class="card auth-card">
+            <h1>Log in</h1>
+            <p class="muted">Sign in to see your pantry and saved meals.</p>
+            <form id="login-form">
+                <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+                <label>Password <input name="password" type="password" required minlength="6" autocomplete="current-password"></label>
+                <div class="actions">
+                    <button type="submit">Log in</button>
+                </div>
+            </form>
+            <p id="auth-error" class="error" role="alert"></p>
+            <p class="auth-links">New to Gather? <a href="/signup.html">Create an account</a></p>
+        </section>
+    </div>
 </main>
 <script src="auth.js"></script>
 </body>

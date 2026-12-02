@@ -6,16 +6,18 @@
     <meta name="theme-color" content="#f6f2e9">
     <title>Welcome to Gather</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="app.css">
 </head>
-<body data-page="welcome" class="welcome-body">
+<body data-page="welcome">
 <main class="welcome-page" hidden>
     <header class="welcome-header">
         <a class="brand" href="/Welcome.html" aria-label="Gather home">
             <span class="brand-mark" aria-hidden="true">g</span>
-            <span>Gather</span>
+            <span>gather</span>
         </a>
         <p>Make room for good food.</p>
+        <button type="button" class="theme-toggle" aria-pressed="false" hidden>Dark mode</button>
     </header>
 
     <section class="welcome-hero" aria-labelledby="welcome-title">

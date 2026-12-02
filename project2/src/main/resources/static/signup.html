@@ -3,28 +3,39 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f2e9">
     <title>Sign up · Gather</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+    <script src="theme.js"></script>
     <link rel="stylesheet" href="app.css">
 </head>
 <body data-page="signup">
 <main class="auth-page" hidden>
-    <section class="card auth-card">
-        <h1>Create your account</h1>
-        <p class="muted">Sign up to start organizing your pantry and meals.</p>
-        <form id="signup-form">
-            <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
-            <div>
-                <label>Password <input name="password" type="password" required minlength="6" autocomplete="new-password" aria-describedby="signup-password-help"></label>
-                <small id="signup-password-help" class="muted">Use at least 6 characters</small>
-            </div>
-            <div class="actions">
-                <button type="submit">Sign up</button>
-            </div>
-        </form>
-        <p id="auth-error" class="error" role="alert"></p>
-        <p class="auth-links"><a href="/Welcome.html">Welcome</a> · <a href="/login.html">Already have an account?</a></p>
-    </section>
+    <header class="welcome-header">
+        <a class="brand" href="/Welcome.html" aria-label="Gather home">
+            <span class="brand-mark" aria-hidden="true">g</span>
+            <span>gather</span>
+        </a>
+        <button type="button" class="theme-toggle" aria-pressed="false" hidden>Dark mode</button>
+    </header>
+    <div class="auth-layout">
+        <section class="card auth-card">
+            <h1>Create your account</h1>
+            <p class="muted">Sign up to start organizing your pantry and meals.</p>
+            <form id="signup-form">
+                <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
+                <div>
+                    <label>Password <input name="password" type="password" required minlength="6" autocomplete="new-password" aria-describedby="signup-password-help"></label>
+                    <small id="signup-password-help" class="muted">Use at least 6 characters</small>
+                </div>
+                <div class="actions">
+                    <button type="submit">Sign up</button>
+                </div>
+            </form>
+            <p id="auth-error" class="error" role="alert"></p>
+            <p class="auth-links">Already have an account? <a href="/login.html">Log in</a></p>
+        </section>
+    </div>
 </main>
 <script src="auth.js"></script>
 </body>
