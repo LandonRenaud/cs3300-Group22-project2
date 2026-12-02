@@ -14,9 +14,11 @@ The app uses Java 21 and Maven. The Maven wrapper is included, so a separate Mav
 5. *Optional:* Enable Google Analytics for this project  
 6. Click **Create Project**
 
-### Create a Realtime Database and Enable Email/Password Authentication
-1. In Firebase Console, enable **Authentication > Sign-in method > Email/Password**.
-2. Create a **Realtime Database** instance. Copy its database URL from the Realtime Database page; it looks like `https://<database-name>.<region>.firebasedatabase.app` or `https://<database-name>-default-rtdb.firebaseio.com`.
+### Enable Email/Password Authentication
+1. In Firebase Console, click **Product categories > Security > Authentication**
+2. **Sign-in method > Native providers > Email/Password > Enable > Save**
+### Create a Realtime Database
+2. In Firebase Console, **Product categories > Databases & Storage > Realtime Database** instance. Copy its database URL from the Realtime Database page; it looks like `https://<database-name>.<region>.firebasedatabase.app` or `https://<database-name>-default-rtdb.firebaseio.com`.
 3. In **Realtime Database > Rules**, publish rules that restrict each user's data to their authenticated Firebase UID:
 
    ```json
