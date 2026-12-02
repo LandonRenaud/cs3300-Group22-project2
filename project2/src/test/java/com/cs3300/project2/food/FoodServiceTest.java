@@ -25,6 +25,15 @@ class FoodServiceTest {
     }
 
     @Test
+    void acceptsQueriesAtTheCharacterLimit() {
+        String query = "x".repeat(100);
+
+        service.search(query);
+
+        verify(provider).search(query);
+    }
+
+    @Test
     void rejectsOverlongQueries() {
         assertThrows(IllegalArgumentException.class, () -> service.search("x".repeat(101)));
         verifyNoInteractions(provider);
