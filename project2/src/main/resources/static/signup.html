@@ -14,7 +14,10 @@
         <p class="muted">Sign up to start organizing your pantry and meals.</p>
         <form id="signup-form">
             <label>Email <input name="email" type="email" required maxlength="254" autocomplete="email"></label>
-            <label>Password <input name="password" type="password" required minlength="6" autocomplete="new-password"></label>
+            <div>
+                <label>Password <input name="password" type="password" required minlength="6" autocomplete="new-password" aria-describedby="signup-password-help"></label>
+                <small id="signup-password-help" class="muted">Use at least 6 characters</small>
+            </div>
             <div class="actions">
                 <button type="submit">Sign up</button>
             </div>
