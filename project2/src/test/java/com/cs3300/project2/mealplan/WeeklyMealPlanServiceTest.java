@@ -23,6 +23,7 @@ import com.cs3300.project2.meal.MealFactory;
 import com.cs3300.project2.meal.MealRequest;
 import com.cs3300.project2.meal.MealService;
 
+// Unit tests for planner date handling, inventory allocation, and strategy behavior.
 class WeeklyMealPlanServiceTest {
     private static final LocalDate START = LocalDate.of(2026, 11, 28);
     private IngredientService pantry;
@@ -31,6 +32,7 @@ class WeeklyMealPlanServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Start with isolated in-memory meal and pantry services for each test.
         pantry = new IngredientService(new InMemoryIngredientRepository(), new IngredientFactory());
         meals = new MealService(new InMemoryMealRepository(), new MealFactory(), pantry,
                 Clock.fixed(START.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC));
@@ -38,10 +40,12 @@ class WeeklyMealPlanServiceTest {
     }
 
     private Ingredient stock(String name, double quantity, String unit, LocalDate expiry) {
+        // Helper for creating pantry batches with optional expiration dates.
         return pantry.add(new IngredientRequest(name, quantity, unit, null, expiry));
     }
 
     private Meal meal(String name, String ingredient, double quantity, String unit) {
+        // Helper for creating one-line meal recipes.
         return meals.add(new MealRequest(name, null,
                 List.of(new MealRequest.Item(ingredient, quantity, unit))));
     }

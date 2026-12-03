@@ -25,12 +25,14 @@ import com.jayway.jsonpath.JsonPath;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+// Integration tests for ingredient CRUD, quantity, nutrition, and expiry endpoints.
 class IngredientControllerTest {
 
     @Autowired
     private MockMvc mvc;
 
     private String createEggs() throws Exception {
+        // Create the common eggs fixture with nutrition and an expiration date.
         String body = mvc.perform(post("/api/ingredients")
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("""
