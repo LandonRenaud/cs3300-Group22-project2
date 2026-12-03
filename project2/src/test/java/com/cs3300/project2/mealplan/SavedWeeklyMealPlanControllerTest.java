@@ -40,6 +40,7 @@ import com.jayway.jsonpath.JsonPath;
 @AutoConfigureMockMvc
 @Import(SavedWeeklyMealPlanControllerTest.FixedClockConfiguration.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+// Tests saved-plan HTTP behavior with an in-memory repository and fixed save time.
 class SavedWeeklyMealPlanControllerTest {
     private static final String SAVED = "/api/meal-plans/saved";
     private static final String SAVE_REQUEST = "{\"startDate\":\"2026-11-28\"}";
@@ -49,6 +50,7 @@ class SavedWeeklyMealPlanControllerTest {
 
     @TestConfiguration
     static class FixedClockConfiguration {
+        // Keeps saved timestamps predictable across controller tests.
         @Bean
         @Primary
         Clock savedPlanClock() {
@@ -67,6 +69,7 @@ class SavedWeeklyMealPlanControllerTest {
     }
 
     private String addRecipe() throws Exception {
+        // Create the test omelet recipe and return its generated ID.
         String body = mvc.perform(post("/api/meals").contentType(MediaType.APPLICATION_JSON).content("""
                 {"name":"Omelet","notes":"Whisk first","ingredients":[{"name":"Eggs","quantity":2}]}
                 """))
@@ -75,6 +78,7 @@ class SavedWeeklyMealPlanControllerTest {
     }
 
     private String addPantry() throws Exception {
+        // Seed pantry eggs and return the generated ingredient ID.
         String body = mvc.perform(post("/api/ingredients").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\":\"Eggs\",\"quantity\":3}"))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
@@ -82,12 +86,14 @@ class SavedWeeklyMealPlanControllerTest {
     }
 
     private String save() throws Exception {
+        // Save the default plan and return only its response status handling.
         return mvc.perform(post(SAVED).contentType(MediaType.APPLICATION_JSON).content(SAVE_REQUEST))
                 .andExpect(status().isCreated()).andReturn().getResponse().getContentAsString();
     }
 
     @Test
     void createListGetAndDeleteSavedPlan() throws Exception {
+        // Covers the saved-plan lifecycle and pantry/recipe read behavior.
         addRecipe();
         String ingredientId = addPantry();
         mvc.perform(get(SAVED)).andExpect(status().isOk()).andExpect(jsonPath("$", hasSize(0)));
@@ -121,6 +127,7 @@ class SavedWeeklyMealPlanControllerTest {
 
     @Test
     void savedSnapshotSurvivesPantryAndRecipeUpdatesAndDeletion() throws Exception {
+        // Snapshots should remain unchanged even after source data is deleted.
         String recipeId = addRecipe();
         String ingredientId = addPantry();
         String saved = save();
@@ -146,6 +153,7 @@ class SavedWeeklyMealPlanControllerTest {
 
     @Test
     void repeatedSavesAreIndependentAndUseCurrentDataAndRequestedStrategy() throws Exception {
+        // Each save is distinct but still generated from the latest pantry state.
         addRecipe();
         String ingredientId = addPantry();
         String firstId = JsonPath.read(save(), "$.id");
@@ -169,6 +177,7 @@ class SavedWeeklyMealPlanControllerTest {
 
     @Test
     void rejectsEmptyPlansAndInvalidRequestsWithoutCreatingSnapshots() throws Exception {
+        // Invalid dates, strategies, and bodies must leave no saved plans.
         mvc.perform(post(SAVED).contentType(MediaType.APPLICATION_JSON).content(SAVE_REQUEST))
                 .andExpect(status().isBadRequest());
         addRecipe();
@@ -185,6 +194,7 @@ class SavedWeeklyMealPlanControllerTest {
 
     @Test
     void anotherUserCannotListOpenOrDeleteSavedPlans() throws Exception {
+        // Switch identities to verify saved-plan access is user-scoped.
         addRecipe();
         String aliceId = JsonPath.read(save(), "$.id");
         UserContext.set("user-b", "test-token-b");
@@ -202,6 +212,7 @@ class SavedWeeklyMealPlanControllerTest {
 
     @Test
     void malformedIdsAreBadRequestsAndUnknownUuidIsNotFound() throws Exception {
+        // Distinguish syntactically invalid IDs from well-formed missing IDs.
         for (String id : List.of("invalid", "1-1-1-1-1", "a.json")) {
             mvc.perform(get(SAVED + "/" + id)).andExpect(status().isBadRequest());
             mvc.perform(delete(SAVED + "/" + id)).andExpect(status().isBadRequest());

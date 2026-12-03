@@ -8,11 +8,13 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 
+// Focused tests for normalization, merging, immutability, and input validation.
 class MealFactoryTest {
 
     private final MealFactory factory = new MealFactory();
 
     private static MealRequest request(String name, MealRequest.Item... items) {
+        // Convenience fixture builder for repeated factory test requests.
         return new MealRequest(name, null, Arrays.asList(items));
     }
 

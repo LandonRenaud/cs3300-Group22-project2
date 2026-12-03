@@ -14,6 +14,7 @@ import com.cs3300.project2.meal.MealIngredient;
 import com.cs3300.project2.mealplan.WeeklyMealPlan.Day;
 import com.cs3300.project2.mealplan.WeeklyMealPlan.IngredientNeed;
 
+// Focused tests for meal-plan assembly, aggregation, and validation rules.
 class MealPlanFactoryTest {
     private static final LocalDate START = LocalDate.of(2026, 11, 30);
     private final MealPlanFactory factory = new MealPlanFactory();
