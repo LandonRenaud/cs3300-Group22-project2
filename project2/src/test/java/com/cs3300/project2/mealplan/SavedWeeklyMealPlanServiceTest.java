@@ -30,6 +30,7 @@ import com.cs3300.project2.meal.MealFactory;
 import com.cs3300.project2.meal.MealRequest;
 import com.cs3300.project2.meal.MealService;
 
+// Unit tests for saved-plan snapshots, ordering, validation, and user isolation.
 class SavedWeeklyMealPlanServiceTest {
     private static final LocalDate START = LocalDate.of(2026, 11, 28);
     private static final Clock CLOCK = Clock.fixed(Instant.parse("2026-11-21T22:00:00Z"), ZoneOffset.UTC);
@@ -41,6 +42,7 @@ class SavedWeeklyMealPlanServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Seed an authenticated test user and isolated in-memory services.
         UserContext.set("user-a", "test-token-a");
         repository = new InMemorySavedWeeklyMealPlanRepository();
         pantry = new IngredientService(new InMemoryIngredientRepository(), new IngredientFactory());
@@ -55,6 +57,7 @@ class SavedWeeklyMealPlanServiceTest {
     }
 
     private Meal addOmelet() {
+        // Create the common omelet recipe used by snapshot tests.
         return meals.add(new MealRequest("Omelet", "Whisk first", List.of(
                 new MealRequest.Item("Eggs", 2.0, "item"))));
     }
