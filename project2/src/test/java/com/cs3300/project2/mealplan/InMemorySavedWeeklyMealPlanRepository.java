@@ -14,6 +14,7 @@ import com.cs3300.project2.common.UserContext;
 @Repository
 @Profile("test")
 public class InMemorySavedWeeklyMealPlanRepository implements SavedWeeklyMealPlanRepository {
+    // Plans are separated by authenticated user while remaining thread-safe in tests.
     private final Map<String, Map<String, SavedWeeklyMealPlan>> users = new ConcurrentHashMap<>();
 
     private Map<String, SavedWeeklyMealPlan> currentUserPlans() {
