@@ -23,6 +23,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @ActiveProfiles("test")
+// Tests Firebase-backed meal storage through a mock HTTP response store.
 class RealtimeDatabaseMealRepositoryTest {
     @Autowired
     private JsonMapper json;
@@ -31,6 +32,7 @@ class RealtimeDatabaseMealRepositoryTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        // Reset identity and start a separate store for the test user.
         UserContext.clear();
         store = new RealtimeDatabaseTestStore(json, "meals");
         UserContext.set("user-a", "token-a+value");
@@ -43,6 +45,7 @@ class RealtimeDatabaseMealRepositoryTest {
 
     @Test
     void roundTripsNotesAndIngredientOrderThroughJsonAndANewRepository() {
+        // Verify the JSON payload and that reopening the repository restores the meal.
         Meal meal = meal("meal-1", "Breakfast \"special\" 早餐");
 
         assertEquals(meal, repository().save(meal));
@@ -67,6 +70,7 @@ class RealtimeDatabaseMealRepositoryTest {
 
     @Test
     void listsAnEmptyCollectionAndSortsSavedMealsIgnoringCase() {
+        // Empty reads should stay empty and saved meals should sort case-insensitively.
         RealtimeDatabaseMealRepository repository = repository();
         assertTrue(repository.findAll().isEmpty());
         Meal ziti = meal("ziti", "Ziti");
@@ -81,6 +85,7 @@ class RealtimeDatabaseMealRepositoryTest {
 
     @Test
     void replacesTheSameIdWithoutKeepingOldNotesOrIngredientLines() {
+        // Saving at an existing ID replaces the complete meal snapshot.
         Meal original = meal("meal-1", "Breakfast");
         repository().save(original);
         Meal replacement = new Meal(original.id(), "Eggs", "", List.of(new MealIngredient("Eggs", 3, "item")));
@@ -92,6 +97,7 @@ class RealtimeDatabaseMealRepositoryTest {
 
     @Test
     void isolatesReadListUpdateAndDeleteWhenUsersShareAMealId() {
+        // A shared meal ID must remain separate for each authenticated user.
         RealtimeDatabaseMealRepository repository = repository();
         Meal first = meal("shared", "User A breakfast");
         Meal second = meal("shared", "User B breakfast");
@@ -125,6 +131,7 @@ class RealtimeDatabaseMealRepositoryTest {
 
     @Test
     void deletesOnlyTheRequestedMealAndDoesNotSendDeleteForMissingIds() {
+        // Deletes are scoped to the requested ID and missing deletes stay harmless.
         Meal first = meal("first", "Breakfast");
         Meal retained = meal("retained", "Lunch");
         repository().save(first);
@@ -141,6 +148,7 @@ class RealtimeDatabaseMealRepositoryTest {
 
     @Test
     void requiresAnAuthenticatedIdentityBeforeAnyStorageRequest() {
+        // No repository operation should reach storage without a current user.
         UserContext.clear();
         RealtimeDatabaseMealRepository repository = repository();
 
@@ -156,6 +164,7 @@ class RealtimeDatabaseMealRepositoryTest {
     }
 
     private Meal meal(String id, String name) {
+        // Reusable full meal fixture with notes and ordered ingredient lines.
         return new Meal(id, name, "Mix first.\nBake for 10 minutes.",
                 List.of(new MealIngredient("Oats", 45.5, "g"), new MealIngredient("Milk", 120, "ml")));
     }
