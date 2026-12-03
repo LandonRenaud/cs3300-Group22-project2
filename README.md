@@ -5,9 +5,9 @@ This project is a web application for organizing pantry ingredients and saved re
 ## Project links
 
 - [GCP Deployed Website](https://cs3300-project2-514222.ue.r.appspot.com/)
-- [Project 2 Report](project2-report.html)
-- [Install Guide](install-guide.html)
-- [Release Notes](release-notes.html)
+- [Project 2 Report](https://landonrenaud.github.io/cs3300-Group22-project2/project2-report.html)
+- [Install Guide](https://landonrenaud.github.io/cs3300-Group22-project2/install-guide.html)
+- [Release Notes](https://landonrenaud.github.io/cs3300-Group22-project2/release-notes.html)
 
 ## Quick start
 
