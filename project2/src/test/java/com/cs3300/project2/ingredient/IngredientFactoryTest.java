@@ -11,6 +11,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 
+// Focused tests for ingredient normalization, metadata, and validation.
 class IngredientFactoryTest {
 
     private final IngredientFactory factory = new IngredientFactory();

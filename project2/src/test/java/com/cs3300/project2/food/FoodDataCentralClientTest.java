@@ -22,15 +22,18 @@ import org.junit.jupiter.api.Test;
 
 import com.cs3300.project2.common.FirebaseClient;
 
+// Verifies the USDA HTTP client singleton and its transport configuration.
 class FoodDataCentralClientTest {
 
     @Test
     void getInstanceAlwaysReturnsTheSameClient() {
+        // The client singleton must remain stable across callers.
         assertSame(FoodDataCentralClient.getInstance(), FoodDataCentralClient.getInstance());
     }
 
     @Test
     void sharesOneHttpTransport() {
+        // Both accesses should reuse exactly one HTTP transport.
         HttpClient http = FoodDataCentralClient.getInstance().http();
 
         assertNotNull(http);
@@ -39,21 +42,25 @@ class FoodDataCentralClientTest {
 
     @Test
     void httpTransportFollowsRedirects() {
+        // Normal redirects are required for the USDA API transport.
         assertEquals(HttpClient.Redirect.NORMAL, FoodDataCentralClient.getInstance().http().followRedirects());
     }
 
     @Test
     void pointsAtTheUsdaFoodDataCentralApi() {
+        // Keep the configured API base URL protected by a direct assertion.
         assertEquals("https://api.nal.usda.gov/fdc/v1", FoodDataCentralClient.API_BASE_URL);
     }
 
     @Test
     void isSeparateFromTheFirebaseClient() {
+        // USDA and Firebase traffic must use independent HTTP transports.
         assertNotSame(FirebaseClient.getInstance().http(), FoodDataCentralClient.getInstance().http());
     }
 
     @Test
     void cannotBeInstantiatedOrSubclassedFromOutside() {
+        // The private final singleton shape must not be bypassed externally.
         Constructor<?>[] constructors = FoodDataCentralClient.class.getDeclaredConstructors();
 
         assertEquals(1, constructors.length);
@@ -63,6 +70,7 @@ class FoodDataCentralClientTest {
 
     @Test
     void concurrentCallersReceiveTheSameInstance() throws Exception {
+        // Concurrent initialization should still produce only one singleton.
         ExecutorService pool = Executors.newFixedThreadPool(8);
         try {
             List<Callable<FoodDataCentralClient>> calls = IntStream.range(0, 64)

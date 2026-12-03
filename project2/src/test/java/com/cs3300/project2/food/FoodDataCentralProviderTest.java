@@ -20,6 +20,7 @@ class FoodDataCentralProviderTest {
 
     @Test
     void searchWithoutApiKeyReportsMissingConfiguration() {
+        // Search fails locally when FDC_API_KEY is empty.
         FoodDataException ex = assertThrows(FoodDataException.class,
                 () -> providerWithKey("").search("oats"));
 

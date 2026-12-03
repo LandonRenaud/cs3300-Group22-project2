@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MockMvc;
 @ActiveProfiles("test")
 @AutoConfigureMockMvc
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+// Integration tests for the public weekly meal-plan endpoint.
 class WeeklyMealPlanControllerTest {
     @Autowired
     private MockMvc mvc;

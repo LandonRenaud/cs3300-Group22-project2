@@ -11,12 +11,14 @@ import org.junit.jupiter.api.Test;
 
 import com.cs3300.project2.common.NotFoundException;
 
+// Unit tests for ingredient CRUD, quantity adjustments, and nutrition totals.
 class IngredientServiceTest {
 
     private IngredientService service;
 
     @BeforeEach
     void setUp() {
+        // Each test starts with an isolated in-memory pantry.
         service = new IngredientService(new InMemoryIngredientRepository(), new IngredientFactory());
     }
 

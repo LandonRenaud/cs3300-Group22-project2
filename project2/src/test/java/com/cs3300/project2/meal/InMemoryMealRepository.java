@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Profile;
 @Profile("test")
 public class InMemoryMealRepository implements MealRepository {
 
+    // Stores meals without relying on external Firebase data.
     private final Map<String, Meal> store = new ConcurrentHashMap<>();
 
     @Override

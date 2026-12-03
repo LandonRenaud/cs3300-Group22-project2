@@ -12,6 +12,7 @@ import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
+// Unit tests for expiry status, reporting order, and empty pantry behavior.
 class ExpiryTrackerTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 11, 15);
@@ -21,12 +22,14 @@ class ExpiryTrackerTest {
 
     @BeforeEach
     void setUp() {
+        // Freeze the clock so relative expiration results remain deterministic.
         pantry = new IngredientService(new InMemoryIngredientRepository(), new IngredientFactory());
         Clock clock = Clock.fixed(TODAY.atStartOfDay().toInstant(ZoneOffset.UTC), ZoneOffset.UTC);
         tracker = new ExpiryTracker(pantry, clock);
     }
 
     private Ingredient add(String name, LocalDate expires) {
+        // Add a one-unit ingredient with the requested expiration date.
         return pantry.add(new IngredientRequest(name, 1.0, null, null, expires));
     }
 

@@ -20,6 +20,7 @@ import com.cs3300.project2.ingredient.IngredientFactory;
 import com.cs3300.project2.ingredient.IngredientRequest;
 import com.cs3300.project2.ingredient.IngredientService;
 
+// Unit tests for meal search, CRUD, shopping calculations, and date boundaries.
 class MealServiceTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 11, 21);
@@ -30,11 +31,13 @@ class MealServiceTest {
 
     @BeforeEach
     void setUp() {
+        // Use isolated in-memory repositories and a fixed clock for each test.
         pantry = new IngredientService(new InMemoryIngredientRepository(), new IngredientFactory());
         service = new MealService(new InMemoryMealRepository(), new MealFactory(), pantry, CLOCK);
     }
 
     private Meal friedRice() {
+        // Shared fixture covering rice, eggs, and sauce with distinct units.
         return service.add(new MealRequest("Fried Rice", null, List.of(
                 new MealRequest.Item("Rice", 2.0, "cup"),
                 new MealRequest.Item("Eggs", 3.0, null),
