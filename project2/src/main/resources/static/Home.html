@@ -1,3 +1,4 @@
+<!-- Home page for the Gather app that logged in users see -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -64,6 +65,7 @@
                 <div id="extra-nutrients-fields" class="row"></div>
                 </fieldset>
             </details>
+            <!-- Action buttons for the ingredient form -->
             <div class="actions">
                 <button type="submit" id="ingredient-submit">Add food</button>
                 <button type="button" id="ingredient-cancel" class="secondary" hidden>Cancel edit</button>
@@ -83,6 +85,7 @@
                     <tbody id="ingredient-rows"></tbody>
                 </table>
             </div>
+            <!-- Inventory summary -->
             <div class="inventory-summary">
                 <p id="expiry-summary" class="need"></p>
                 <p id="ingredient-empty" class="muted">No ingredients yet. Add what you bought above.</p>
@@ -105,6 +108,8 @@
             <button class="planner-tab active" type="button" data-section="meals" role="tab" aria-selected="true">Saved meals</button>
             <button class="planner-tab" type="button" data-section="weekly-plan" role="tab" aria-selected="false">Weekly plan</button>
         </div>
+
+        <!-- Saved Meals Section -->
     <section id="meals" class="workspace-section planner-section">
         <div class="section-heading"><h2>Saved meals</h2></div>
 
@@ -138,6 +143,7 @@
         <p id="meal-empty" class="muted">No saved meals yet.</p>
     </section>
 
+    <!-- Weekly Plan Section -->
     <section id="weekly-plan" class="workspace-section planner-section" hidden>
         <div class="section-heading"><h2>Weekly plan</h2></div>
         <p class="muted">Plan one saved recipe per day. Recipes may repeat. Generating or saving a plan does not change your inventory.</p>
