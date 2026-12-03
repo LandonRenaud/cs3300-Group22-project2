@@ -26,6 +26,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @ActiveProfiles("test")
+// Tests Firebase-backed ingredient storage through a mock HTTP response store.
 class RealtimeDatabaseIngredientRepositoryTest {
     @Autowired
     private JsonMapper json;
@@ -34,6 +35,7 @@ class RealtimeDatabaseIngredientRepositoryTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        // Reset identity and start a separate ingredient store for the test user.
         UserContext.clear();
         store = new RealtimeDatabaseTestStore(json, "ingredients");
         UserContext.set("user-a", "token-a+value");
@@ -46,6 +48,7 @@ class RealtimeDatabaseIngredientRepositoryTest {
 
     @Test
     void roundTripsQuantityExpiryAndNutritionThroughJsonAndANewRepository() {
+        // Verify full JSON persistence and reopening by ID and collection.
         Ingredient ingredient = ingredient("food-1", "Oats \"rolled\" 燕麦");
 
         assertEquals(ingredient, repository().save(ingredient));
@@ -70,6 +73,7 @@ class RealtimeDatabaseIngredientRepositoryTest {
 
     @Test
     void listsAnEmptyCollectionAndSortsSavedIngredientsIgnoringCase() {
+        // Empty reads stay empty and saved ingredients sort case-insensitively.
         RealtimeDatabaseIngredientRepository repository = repository();
         assertTrue(repository.findAll().isEmpty());
         Ingredient oats = ingredient("oats", "Oats");
@@ -84,6 +88,7 @@ class RealtimeDatabaseIngredientRepositoryTest {
 
     @Test
     void replacesTheSameIdWithoutKeepingOldQuantityExpiryOrNutrition() {
+        // Saving at an existing ID replaces every field of the old ingredient.
         Ingredient original = ingredient("food-1", "Oats");
         repository().save(original);
         Ingredient replacement = new Ingredient(original.id(), "Rice", 2.25, "kg",
@@ -97,6 +102,7 @@ class RealtimeDatabaseIngredientRepositoryTest {
 
     @Test
     void isolatesReadListUpdateAndDeleteWhenUsersShareAnIngredientId() {
+        // A shared ingredient ID must remain isolated for each authenticated user.
         RealtimeDatabaseIngredientRepository repository = repository();
         Ingredient first = ingredient("shared", "User A oats");
         Ingredient second = ingredient("shared", "User B oats");
@@ -130,6 +136,7 @@ class RealtimeDatabaseIngredientRepositoryTest {
 
     @Test
     void deletesOnlyTheRequestedIngredientAndDoesNotSendDeleteForMissingIds() {
+        // Deletes affect only the selected ID and missing IDs produce no DELETE.
         Ingredient first = ingredient("first", "Oats");
         Ingredient retained = ingredient("retained", "Rice");
         repository().save(first);
@@ -146,6 +153,7 @@ class RealtimeDatabaseIngredientRepositoryTest {
 
     @Test
     void readsLegacyNutritionWithoutBasisOrSourceAsPerInventoryUnit() {
+        // Legacy nutrition records default to a basis matching the inventory unit.
         store.seed("/users/user-a/ingredients/legacy.json", """
                 {"id":"legacy","name":"Eggs","quantity":2,"unit":"item",
                  "nutritionPerUnit":{"calories":70,"proteinGrams":6,"carbsGrams":0,"fatGrams":5},
@@ -163,6 +171,7 @@ class RealtimeDatabaseIngredientRepositoryTest {
 
     @Test
     void requiresAnAuthenticatedIdentityBeforeAnyStorageRequest() {
+        // No repository operation should reach storage without an authenticated user.
         UserContext.clear();
         RealtimeDatabaseIngredientRepository repository = repository();
 
@@ -178,6 +187,7 @@ class RealtimeDatabaseIngredientRepositoryTest {
     }
 
     private Ingredient ingredient(String id, String name) {
+        // Reusable fixture containing quantity, nutrition, expiry, and source metadata.
         return new Ingredient(id, name, 250.5, "g",
                 new NutritionInfo(379, 13.2, 67.7, 6.5,
                         Map.of("sodium", new NutrientValue("Sodium, Na", 2, "mg"))),

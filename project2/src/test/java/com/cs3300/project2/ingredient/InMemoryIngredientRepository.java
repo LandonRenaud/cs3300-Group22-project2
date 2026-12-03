@@ -14,6 +14,7 @@ import org.springframework.context.annotation.Profile;
 @Profile("test")
 public class InMemoryIngredientRepository implements IngredientRepository {
 
+    // Stores test ingredients without external Firebase or database dependencies.
     private final Map<String, Ingredient> store = new ConcurrentHashMap<>();
 
     @Override
