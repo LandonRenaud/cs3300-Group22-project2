@@ -170,7 +170,15 @@ Table 4. Outcomes against the four original MMFs.
 
 **Ingredient Tracker**
 _As a user, I want to record what I own so I can see quantities and nutrition._
-N
+
+**Weekly Meal Plan Provider**
+_As a user, I want a week of saved meals matched to my pantry so I can plan purchases._
+
+**Expiry Date Tracker**
+_As a user, I want to know what expires soon so I can use it in time and not waste it._
+
+**Meal Storing**
+_As a user, I want to save recipes and see missing ingredients before shopping._
 
 The code addresses all four scope areas, with a meaningful boundary: a plan is a preview and does not claim to supply a complete daily diet. Tests describe important edge cases, but code presence alone does not prove production reliability or usability. A quantitative conclusion about coverage, performance or changes in productivity needs the corresponding run data. **Team input required:** write the team's critical assessment, including whether AI and agentic work met its goals and evidence supporting that judgment.
 
