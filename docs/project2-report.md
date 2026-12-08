@@ -8,7 +8,7 @@ This report documents the implementation in the repository. Team members should 
 
 1. [Introduction and Background](#1-introduction-and-background)
 2. [Software Technologies and Tool Rationale ?](#2-software-technologies-and-tool-rationale)
-3. [Requirements and MMFs ?](#3-requirements-and-mmfs)
+3. [Requirements and MMFs](#3-requirements-and-mmfs)
 4. [Architecture and Design ?](#4-architecture-and-design)
 5. [Design Patterns ?](#5-design-patterns)
 6. [AI-Assisted Implementation and Agentic Workflow ?](#6-ai-assisted-implementation-and-agentic-workflow)
@@ -55,20 +55,20 @@ Table 1. Technology, role, location, and rationale inferred from its implementat
 
 ## 3. Requirements and MMFs
 
-> **Work needed for full rubric credit:** Explain how the team identified and prioritized requirements, and document any scope changes and the reasons for them.
-
-Functional requirements include account creation and sign-in; user-specific storage; create, read, update and delete operations for pantry items and recipes; expiry reporting; food search and nutrition import; and weekly planning. Non-functional requirements include persistence across restarts, separating user data, keeping service keys off the browser, testability, and deployment as a web application. The [project requirements](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/PROJECT_REQUIREMENTS.md) explicitly specify authentication, persistence, Firebase, and three patterns.
+Functional requirements include account creation and sign-in, user-specific storage, create, read, update and delete operations for pantry items and recipes, expiry reporting, food search and nutrition import, and weekly planning. These requirements are derived directly from Gather's MMFs, with the addition of authentication, which is inherent from the idea of multiple users using this website, meaning that they need access only to their individual data. Non-functional requirements include persistence across restarts, separating user data, keeping service keys off the browser, testability, and deployment as a web application. These requirements are derived from project 2 explicit requirements, like GCP deployment and testing, as well as the aforementioned authentication.
 
 Table 2. MMFs, user stories, acceptance criteria, and implementation status.
 
 | MMF | User story | Acceptance criteria | Status in source |
 |---|---|---|---|
 | Ingredient tracker | As a user, I want to record what I own so I can see quantities and nutrition. | Add, list, update, delete and adjust ingredients; store quantity, unit and nutrition. | Implemented; see [ingredient service](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/ingredient/IngredientService.java). |
-| Weekly meal plan | As a user, I want a week of saved meals matched to my pantry so I can plan purchases. | Choose a start date and strategy; receive seven days and aggregate shortfalls when recipes exist; avoid consuming saved inventory. | Implemented as preview; see [plan service](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java). |
-| Expiry tracker | As a user, I want to know what expires soon so I can use it in time. | Show status for past, soon, future and missing dates; exclude expired stock on a meal date. | Implemented; see [expiry tracker](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/ingredient/ExpiryTracker.java). |
+| Expiry tracker | As a user, I want to know what expires soon so I can use it in time and not waste it. | Show status for past, soon, future and missing dates; exclude expired stock on a meal date. | Implemented; see [expiry tracker](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/ingredient/ExpiryTracker.java). |
 | Meal storage | As a user, I want to save recipes and see missing ingredients before shopping. | Create, find, edit and delete meals; calculate ingredient shortfalls. | Implemented; see [meal service](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/meal/MealService.java). |
+| Weekly meal plan | As a user, I want a week of saved meals matched to my pantry so I can plan purchases. | Choose a start date and strategy; receive seven days and aggregate shortfalls when recipes exist; avoid consuming saved inventory. | Implemented as preview; see [plan service](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java). |
 
-These statuses describe source implementation, not an independent claim about every live deployment. The four MMFs were specified as the minimum scope in the requirements, making them a defensible priority over enhancements. **Team input required:** explain how requirements were actually gathered and prioritized, and identify scope changes and their reasons; the repository does not establish that history.
+The scope of ingredient tracking and meal tracking quickly expanded throughout the beginning of Gather's development process. Initially, users had to manually fill out all ingredient information including nutrition. This was magnitudes more tedious than the current implementation. The scope expanded once to include the USDA food nutrition API for ease of ingredient nutrition data. Scope expanded once again when the team noticed that there could be multiple food products which are actually the same food, such as different brands of marinara sauce. This, coupled with the meal tracker, revealed the need for a more robust ingredient tracking system that matches different products to the same food type for the purpose of accurately tracking which meals the user can currently make. Overall, the scope of weekly meal planning and ingredient expiry tracking remained within their original scope, as their implementation did not reveal unexpected interactions.
+
+In general, the team prioritized MMFs in the order of ingredient tracking, expiry tracking, meal tracking, and weekly meal plan generation. While the MMFs may not have been considered complete in this order, the basic functionality of each was completed in this order. This is because, in the order described, each MMF depended on the previous one for its functionality.
 
 ## 4. Architecture and Design
 
