@@ -10,7 +10,7 @@ This report documents the implementation in the repository. Team members should 
 2. [Software Technologies and Tool Rationale ?](#2-software-technologies-and-tool-rationale)
 3. [Requirements and MMFs](#3-requirements-and-mmfs)
 4. [Architecture and Design](#4-architecture-and-design)
-5. [Design Patterns ?](#5-design-patterns)
+5. [Design Patterns](#5-design-patterns)
 6. [AI-Assisted Implementation and Agentic Workflow ?](#6-ai-assisted-implementation-and-agentic-workflow)
 7. [Testing Strategy, Execution and AI Tool Analysis ?](#7-testing-strategy-execution-and-ai-tool-analysis)
 8. [Deployment and Delivery ?](#8-deployment-and-delivery)
