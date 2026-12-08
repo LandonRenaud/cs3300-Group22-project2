@@ -15,7 +15,7 @@ This report documents the implementation in the repository. Team members should 
 7. [Testing Strategy, Execution and AI Tool Analysis ?](#7-testing-strategy-execution-and-ai-tool-analysis)
 8. [Deployment and Delivery ?](#8-deployment-and-delivery)
 9. [Challenges and Innovations ?](#9-challenges-and-innovations)
-10. [Project Outcomes and Evaluation ?](#10-project-outcomes-and-evaluation)
+10. [Project Outcomes and Evaluation](#10-project-outcomes-and-evaluation)
 11. [Future Directions](#11-future-directions)
 12. [Team Contributions and Professional Presentation ?](#12-team-contributions-and-professional-presentation)
 
@@ -192,8 +192,6 @@ Another limitation is meal-list refresh: the browser requests a shopping list pe
 
 ## 10. Project Outcomes and Evaluation
 
-> **Work needed for full rubric credit:** Write the team?s critical evaluation of objectives and AI effectiveness, supported by relevant quantitative and qualitative evidence, including actual system outcomes.
-
 Table 4. Outcomes against the four original MMFs.
 
 | Objective | Status |
@@ -241,7 +239,9 @@ Table 5. Team member contributions.
 
 | Team member | Main contributions (features, components, documents) |
 |---|---|
-|  |  |
-|  |  |
-|  |  |
-|  |  |
+| Landon Renaud | Github actions CICD & branch protection, Firebase and USDA API integration, base UI design, ingredient tracking and meal tracking |
+| Renkai Chen |  |
+| Kevin Chen |  |
+| Lijie Liu |  |
+| James Tan |  |
+| Sergio Chavez |  |
