@@ -10,7 +10,7 @@ This report documents the implementation in the repository. Team members should 
 2. [Software Technologies and Tool Rationale ?](#2-software-technologies-and-tool-rationale)
 3. [Requirements and MMFs](#3-requirements-and-mmfs)
 4. [Architecture and Design](#4-architecture-and-design)
-5. [Design Patterns ?](#5-design-patterns)
+5. [Design Patterns](#5-design-patterns)
 6. [AI-Assisted Implementation and Agentic Workflow ?](#6-ai-assisted-implementation-and-agentic-workflow)
 7. [Testing Strategy, Execution and AI Tool Analysis ?](#7-testing-strategy-execution-and-ai-tool-analysis)
 8. [Deployment and Delivery ?](#8-deployment-and-delivery)
@@ -74,23 +74,23 @@ In general, the team prioritized MMFs in the order of ingredient tracking, expir
 
 Figure 1 shows how the browser sends JSON requests to the Spring Boot backend, which applies application rules and communicates with external services. Firebase Authentication verifies identity, and database requests use the ID token to access collections under `/users/{uid}/`. The USDA provider maps food search results into application nutrition objects. Saved nutrition is a snapshot that does not require a fresh lookup whenever the pantry is viewed. See the [API helper](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/resources/static/api.js) and [database access](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/RealtimeDatabaseDocuments.java).
 
-**Figure 1.** System architecture.
+Figure 1. System architecture.
 
 ![System architecture showing the front end, back end, and external services](images/System%20Architecture.png)
 
 As shown in Figure 2, merging a branch into `main` produces a push event. GitHub Actions runs Maven verification and deploys to App Engine Standard if verification succeeds.
 
-**Figure 2.** Deployment workflow.
+Figure 2. Deployment workflow.
 
 ![Deployment pipeline and Google Cloud services](images/Deployment.png)
 
 Figure 3 traces ingredient creation. The backend verifies the signed-in user's token, creates and stores the ingredient, and returns a response so the browser can refresh the pantry.
 
-**Figure 3.** Ingredient creation sequence.
+Figure 3. Ingredient creation sequence.
 
 ![Sequence of requests when a user adds an ingredient](images/ingredient%20sequence.png)
 
-### Design decisions and alternatives
+**Design decisions and alternatives** 
 
 The following comparisons evaluate the implementation and plausible alternatives. They do not assert that the team formally considered every alternative during development.
 
@@ -106,25 +106,42 @@ JUnit and Spring testing support, in-memory repositories, and test stores provid
 
 ## 5. Design Patterns
 
-> **Work needed for full rubric credit:** Add a captioned class diagram for each of the singleton, factory, and strategy patterns, showing their participants and relationships.
 
-### Singleton
+**Singleton**
 
-[FirebaseClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/FirebaseClient.java) and [FoodDataCentralClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralClient.java) use a private constructor, a static holder, and `getInstance()` to share one HTTP transport per class. The shared transport can reuse connections and keeps client configuration centralized. The tradeoff is global access that can make substitution and isolated testing harder. Spring also manages many components as singleton-scoped beans. That is separate from the explicit holder implementation.
+Gather needs a shared HTTP transport for repeated Firebase and USDA requests. The singleton pattern provides one client instance for each service, keeping transport creation and configuration in one place.
 
-**Diagram 4: Singleton participants — team to add.** Show client, holder, private instance and consumers.
+[FirebaseClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/FirebaseClient.java) and [FoodDataCentralClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralClient.java) use a private constructor, a static holder, and `getInstance()` to share one HTTP transport per class. The shared transport can reuse connections and keeps client configuration centralized. The tradeoff is global access that can make substitution and isolated testing harder. Despite the tradeoff, singleton gives greater control of the API access points, allowing future API rate limiting to reduce cost or prevent the likelihood of API usage rates being hit.
 
-### Factory
+Figure 4 shows the Firebase singleton. The nested holder creates the instance on first access, and Spring configuration exposes its HTTP transport to the Firebase services.
 
-[IngredientFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/ingredient/IngredientFactory.java) normalizes names and units, checks quantities and provides defaults. [MealFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/meal/MealFactory.java) validates and merges recipe lines, and [MealPlanFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/MealPlanFactory.java) assembles days and shopping totals. Central creation rules reduce duplication and make valid objects more consistent. Factories add indirection and must evolve with the model. They do not by themselves prevent every other caller from constructing a record directly.
+Figure 4. Firebase singleton participants.
 
-**Diagram 5: Factory participants — team to add.** Show ingredient service, factory, request and ingredient.
+![Class diagram of Firebase singleton participants](images/firebase-singleton.drawio.png)
 
-### Strategy
+**Factory**
 
-[MealSelectionStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/MealSelectionStrategy.java) defines selection over evaluated candidates. [PlanningStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/PlanningStrategy.java) implements expiry-first and pantry-first ordering, while [WeeklyMealPlanService](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java) evaluates candidates and invokes `select`. The policies express different priorities without duplicating stock allocation. The current service accepts the enum, so a new algorithm still requires changing the enum/API rather than simply plugging in an arbitrary implementation. This structure is more elaborate than a single fixed comparator.
+Gather creates ingredients, meals, and plans from user input that must follow consistent rules. Factories centralize that validation and object creation so services do not each need to repeat it. When a creation rule changes, the team can update it in one place and apply it consistently wherever that factory is used.
 
-**Diagram 6: Strategy participants — team to add.** Show service, strategy interface, enum and candidate.
+[IngredientFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/ingredient/IngredientFactory.java) normalizes names and units, checks quantities and provides defaults. [MealFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/meal/MealFactory.java) validates and merges recipe lines, and [MealPlanFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/MealPlanFactory.java) assembles days and shopping totals. Central creation rules reduce duplication and make valid objects more consistent. 
+
+Figure 5 shows the ingredient factory as one example. The service passes request data to the factory, which validates it and creates an ingredient for the service to save.
+
+Figure 5. Ingredient factory participants.
+
+![Class diagram of ingredient factory participants](images/ingredient-factory.drawio.png)
+
+**Strategy**
+
+Weekly planning needs to choose meals according to different priorities. The strategy pattern separates that choice from the pantry allocation process, allowing expiry-first and pantry-first selection to share the same planning service.
+
+[MealSelectionStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/MealSelectionStrategy.java) defines selection over evaluated candidates. [PlanningStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/PlanningStrategy.java) implements expiry-first and pantry-first ordering, while [WeeklyMealPlanService](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java) evaluates candidates and invokes `select`. The policies express different priorities without duplicating stock allocation.
+
+Figure 6 shows how the planner passes evaluated candidates to the selected enum value. Both selection policies implement the same interface, while the service currently accepts the enum directly.
+
+Figure 6. Meal selection strategy participants.
+
+![Class diagram of meal selection strategy participants](images/meal-selection-strategy.drawio.png)
 
 ## 6. AI-Assisted Implementation and Agentic Workflow
 
