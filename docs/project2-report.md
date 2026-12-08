@@ -9,7 +9,7 @@ This report documents the implementation in the repository. Team members should 
 1. [Introduction and Background](#1-introduction-and-background)
 2. [Software Technologies and Tool Rationale ?](#2-software-technologies-and-tool-rationale)
 3. [Requirements and MMFs](#3-requirements-and-mmfs)
-4. [Architecture and Design ?](#4-architecture-and-design)
+4. [Architecture and Design](#4-architecture-and-design)
 5. [Design Patterns ?](#5-design-patterns)
 6. [AI-Assisted Implementation and Agentic Workflow ?](#6-ai-assisted-implementation-and-agentic-workflow)
 7. [Testing Strategy, Execution and AI Tool Analysis ?](#7-testing-strategy-execution-and-ai-tool-analysis)
@@ -71,8 +71,6 @@ The scope of ingredient tracking and meal tracking quickly expanded throughout t
 In general, the team prioritized MMFs in the order of ingredient tracking, expiry tracking, meal tracking, and weekly meal plan generation. While the MMFs may not have been considered complete in this order, the basic functionality of each was completed in this order. This is because, in the order described, each MMF depended on the previous one for its functionality.
 
 ## 4. Architecture and Design
-
-> **Work needed for full rubric credit:** Verify that the diagrams render on the published GitHub Pages site, and confirm which alternatives the team actually considered.
 
 Figure 1 shows how the browser sends JSON requests to the Spring Boot backend, which applies application rules and communicates with external services. Firebase Authentication verifies identity, and database requests use the ID token to access collections under `/users/{uid}/`. The USDA provider maps food search results into application nutrition objects. Saved nutrition is a snapshot that does not require a fresh lookup whenever the pantry is viewed. See the [API helper](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/resources/static/api.js) and [database access](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/RealtimeDatabaseDocuments.java).
 
