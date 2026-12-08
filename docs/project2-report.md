@@ -170,17 +170,22 @@ Table 4. Outcomes against the four original MMFs.
 
 **Ingredient Tracker**
 _As a user, I want to record what I own so I can see quantities and nutrition._
+Our application shows the user what items they have on hand and nutrition facts for those items. A test with 500g of rice at 360kcal per 100g successfully passes and displays the expected value of 1800kcal. It also allows for the user to easily add and remove pantry items through a simple GUI. Users are able to enter a food name, quantity, unit, and optional expiration date. This is verified in our API test, which submits a request to add 12 eggs.
 
 **Weekly Meal Plan Provider**
 _As a user, I want a week of saved meals matched to my pantry so I can plan purchases._
+Our application generates 7 consecutive days of meals alongside a shopping list for needed ingredients, with two priority options (expiry v. pantry items). Users are able to save and reopen a plan at any time. In one test, the planner generated 7 omelets, each containing 2 eggs. With only 3 eggs in the pantry, it properly allocated those 3 eggs and then added the remaining 11 onto a shopping list for the user.
 
 **Expiry Date Tracker**
 _As a user, I want to know what expires soon so I can use it in time and not waste it._
+Our application displays expiry badges and counts. The weekly planner also checks expiry by day. One test generated ingredients with varying expiry dates, and verified that expiry dates from 0-3 days are marked "expiring soon", dates >3 days marked "fresh", and dates in the past marked "expired". 
 
 **Meal Storing**
 _As a user, I want to save recipes and see missing ingredients before shopping._
+Our applications has a GUI that allows for users to add recipes, where they can add a name, ingredient quantities, and a optional cooking note. For ingredients, users can either select them from their pantry or look them up. Any ingredient that is missing will be added to a shopping list for the user. One test included a recipe that required 3 eggs. The pantry included 2 eggs, both with differing expiration dates. Based on the cooking date, the shopping list updated to either require 1, 2, or 3 eggs.
 
-The code addresses all four scope areas, with a meaningful boundary: a plan is a preview and does not claim to supply a complete daily diet. Tests describe important edge cases, but code presence alone does not prove production reliability or usability. A quantitative conclusion about coverage, performance or changes in productivity needs the corresponding run data. **Team input required:** write the team's critical assessment, including whether AI and agentic work met its goals and evidence supporting that judgment.
+**AI Effectiveness**
+Overall, AI was very effective towards reaching these goals. Many of these tasks were implemented properly, with minimal redirection and reprompting. However, there were some cases where the AI misinterpreted what was wanted, and required reclarification on the scope of the task.
 
 ## 11. Future Directions
 Our team has 3 main future enhancement proposals that are being discussed.
