@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Codex" version="24.7.17">
+  <diagram name="Ingredient factory" id="ingredient-factory">
+    <mxGraphModel dx="1100" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="service" value="&lt;b&gt;IngredientService&lt;/b&gt;" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="35" y="45" width="440" height="115" as="geometry" />
+        </mxCell>
+        <mxCell id="factory" value="&lt;b&gt;IngredientFactory&lt;/b&gt;" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="35" y="240" width="480" height="125" as="geometry" />
+        </mxCell>
+        <mxCell id="request" value="&amp;lt;&amp;lt;record&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;IngredientRequest&lt;/b&gt;" style="swimlane;html=1;startSize=42;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="615" y="210" width="270" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="ingredient" value="&amp;lt;&amp;lt;record&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Ingredient&lt;/b&gt;" style="swimlane;html=1;startSize=42;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="615" y="370" width="270" height="110" as="geometry" />
+        </mxCell>
+        <mxCell id="edge0" value="holds factory" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="service" target="factory">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" value="reads request" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;noEdgeStyle=1;exitX=1;exitY=0.3;entryX=0;entryY=0.5;" edge="1" parent="1" source="factory" target="request">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" value="creates" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;noEdgeStyle=1;exitX=1;exitY=0.8;entryX=0;entryY=0.5;" edge="1" parent="1" source="factory" target="ingredient">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="555" y="340" />
+              <mxPoint x="555" y="425" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="service_fields" value="- factory : IngredientFactory" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="service">
+          <mxGeometry x="0" y="30" width="440.0" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="service_separator" value="" style="line;direction=east;strokeWidth=1;strokeColor=#29304a;html=1;" vertex="1" parent="service">
+          <mxGeometry x="0" y="56" width="440.0" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="service_methods" value="+ add(request : IngredientRequest) : Ingredient&lt;br&gt;+ update(id : String, request : IngredientRequest) : Ingredient" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="service">
+          <mxGeometry x="0" y="56" width="440.0" height="59.0" as="geometry" />
+        </mxCell>
+        <mxCell id="factory_body" value="+ create(request : IngredientRequest) : Ingredient&lt;br&gt;+ rebuild(id : String, request : IngredientRequest) : Ingredient&lt;br&gt;- build(id : String, request : IngredientRequest) : Ingredient" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="factory">
+          <mxGeometry x="0" y="30" width="480.0" height="95.0" as="geometry" />
+        </mxCell>
+        <mxCell id="request_body" value="- name : String&lt;br&gt;- quantity : Double&lt;br&gt;- unit : String" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="request">
+          <mxGeometry x="0" y="42" width="270.0" height="68.0" as="geometry" />
+        </mxCell>
+        <mxCell id="ingredient_body" value="- id : String&lt;br&gt;- name : String&lt;br&gt;- quantity : double" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="ingredient">
+          <mxGeometry x="0" y="42" width="270.0" height="68.0" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
