@@ -171,12 +171,15 @@ Table 4. Outcomes against the four original MMFs.
 The code addresses all four scope areas, with a meaningful boundary: a plan is a preview and does not claim to supply a complete daily diet. Tests describe important edge cases, but code presence alone does not prove production reliability or usability. A quantitative conclusion about coverage, performance or changes in productivity needs the corresponding run data. **Team input required:** write the team's critical assessment, including whether AI and agentic work met its goals and evidence supporting that judgment.
 
 ## 11. Future Directions
+Our team has 3 main future enhancement proposals that are being discussed.
 
-> **Work needed for full rubric credit:** Explain which proposed enhancements and AI tools or practices the team intends to pursue, and why those choices follow from its findings.
+1. Implementing a way for users to quickly batch add ingredients into their pantry. This was a feature that was brought up multiple times after the live demonstration, since manually adding every pantry ingredient is a repetitive and tedious process. In order to address this, our team is looking into implementing a receipt scanning functionality, and potentially even a pantry scanning functionality using image recognition.
 
-Prioritize measurement of the observed meal-list delay by timing the save, list and individual shopping-list requests. If the repeated reads are the bottleneck, consider a batch endpoint that loads pantry data once per refresh, then compare latency and behavior before and after. Add explicit unit compatibility and conversions before using quantities from differently scaled units. Improve matching for synonyms and provide warnings when nutritional basis differs from inventory units. Consider generating a broader set of daily meals or nutrition targets only after defining their requirements and safety boundaries.
+2. Implementing more variety in meal plan generation. Currently, our meal plan generation functionality is limited in the sense that it is deterministic, meaning it will always choose the same meals when offered the same ingredients / priority. This leads to repetitive meal planning, which is something users do not want. Our team is looking into updating our meal generation functionality to incorporate some sort of fatigue/repetitiveness factor that can be updated by users.
 
-For future AI use, record prompts, generated output, human changes, review decisions and elapsed time as work occurs. Define comparable tasks and measurement criteria before comparing testing approaches. **Team input required:** describe improvements and tools the team actually intends to explore.
+3. Finding a way to normalize quantities. One issue we currently have is that a mismatch in units may lead to undesired behavior. Our application currently does not have the capability of converting similar units. For example, our application will think the user does not have the necessary ingredients if a user has 1kg of flour in their pantry and wants to cook a recipe that needs 500g of flour. Another issue we have is that units like "1 egg" do not properly convert either. Our team is looking into adding in conversion tables, and developing automatic conversion in recipe lookup/generation.
+
+For future AI use, our team wants to look more into implementing an AI native SDLC. We believe this automation would make our workflow much more efficient, and are planning on running efficiency tests to compare our current approach with.
 
 ## 12. Team Contributions and Professional Presentation
 
