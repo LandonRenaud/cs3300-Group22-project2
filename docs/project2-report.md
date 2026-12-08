@@ -1,102 +1,192 @@
-# Project 2 Report
+# Project 2 Report: Gather
 
-## Project description
+This report documents the implementation in the repository. Team members should supply their own reflections, project history, AI evidence, and contributions before submission; those facts cannot be reconstructed reliably from source code alone. Required diagrams are pending.
 
-The Meal Planning and Grocery Organizer is a web application that helps a signed-in user track pantry inventory, expiration dates, and nutrition information; save recipes; and plan meals and shopping from ingredients already on hand. The project is built with Java 21 and Spring Boot. Its browser interface is served by the backend, Firebase provides email/password authentication and persistent user-scoped storage, and USDA FoodData Central supplies food search and nutrition details.
+## Contents
 
-## Release summary
+? indicates a section that needs more work for full rubric credit.
 
-This is the Project 2 customer-delivery release candidate. The four minimum marketable features are implemented in the current source tree and have corresponding JUnit coverage in the repository. See the [Release Notes](release-notes.html) for feature status, changes, and known limitations. The v2.0 release tag and live GCP URL are repository/deployment details that must be supplied when the release is published.
+1. [Introduction and Background](#1-introduction-and-background)
+2. [Software Technologies and Tool Rationale ?](#2-software-technologies-and-tool-rationale)
+3. [Requirements and MMFs ?](#3-requirements-and-mmfs)
+4. [Architecture and Design ?](#4-architecture-and-design)
+5. [Design Patterns ?](#5-design-patterns)
+6. [AI-Assisted Implementation and Agentic Workflow ?](#6-ai-assisted-implementation-and-agentic-workflow)
+7. [Testing Strategy, Execution and AI Tool Analysis ?](#7-testing-strategy-execution-and-ai-tool-analysis)
+8. [Deployment and Delivery ?](#8-deployment-and-delivery)
+9. [Challenges and Innovations ?](#9-challenges-and-innovations)
+10. [Project Outcomes and Evaluation ?](#10-project-outcomes-and-evaluation)
+11. [Future Directions ?](#11-future-directions)
+12. [Team Contributions and Professional Presentation ?](#12-team-contributions-and-professional-presentation)
 
-## Minimum marketable features
+The evidence-based analysis in this draft should be reviewed and rewritten by the team in its own words as required by the assignment. Source links below point to the repository's current main branch. The implementation is described from the checked-out source; implementation status is not evidence that every deployed configuration has been independently verified.
 
-| Feature | Status | What it provides |
+## 1. Introduction and Background
+
+Gather helps people who plan meals at home keep track of what they have, decide what to cook, and identify what to buy. It brings pantry quantities, expiration dates, nutrition facts, recipes, and weekly planning into one workflow. Its immediate audience is an individual organizing their groceries and saved recipes; each account has its own persistent records. Remembering available ingredients and expiry dates separately from recipes makes it easy to buy duplicates or let food expire. The project addresses that coordination problem rather than prescribing a diet.
+
+The scope is a browser application with authenticated pantry and recipe management and a seven-day plan preview. It does not generate recipes, convert units, calculate individualized dietary targets, or automatically consume pantry inventory. These boundaries matter when judging the weekly plan: it chooses from recipes the user has saved, not from an unlimited recipe database.
+
+The development of Gather was aided through Jira task tracking, in whidh tasks were created and assigned to team members. The team did not stick to a strict sprint schedule or meeting schedule, but met semi-weekly for the weeks leading to Thanksgiving break, after which the team met a final time to review the application and finalize it before Gather's demo/presentation. During development, Gather's codebase was managed through Git. The main branch of Git was restricted to prevent direct edits and merges to the branch. Team members were required to contribute code by creating a separate branch, submitting a pull request, passing merge criteria, and getting an approval rewiew from a separate team member. After all these steps were met, their separate branch could be merged into the main branch. The merge criteria was enforced to ensure new code did not break existing tests, and was up to date with existing main branch code, preventing merge conflicts.
+
+**Related work** 
+
+[Paprika](https://www.paprikaapp.com/) combines recipe collection, grocery lists, meal planning, and pantry tracking. Its pantry records quantities and expiration dates, and its planner offers day, week, and month views. Its [iOS guide](https://paprikaapp.com/help/v3/ios/) explains that pantry ingredients are automatically unchecked when recipes or plans are added to a grocery list. Gather similarly stores recipes and tracks quantities and expiration dates, but its weekly planner selects from the user's saved recipes using expiry-first or pantry-first priorities and calculates quantity shortfalls across the week. Paprika also supports recipe import and reusable menus; Gather's planner relies on recipes entered by the user.
+
+[Mealime's meal-planning guide](https://support.mealime.com/article/72-build-a-new-meal-plan) describes a different flow: users browse or search recipes, select meals, and build a plan that populates a grocery list. Gather also produces a grocery list from planned meals, but its selection uses saved recipes and available pantry stock, including expiration dates. Its current scope is narrower in other respects: it does not provide Mealime's recipe browsing flow or generate a complete daily dietary plan. These comparisons describe the documented features of the products and the current Gather implementation, rather than a controlled usability study.
+
+## 2. Software Technologies and Tool Rationale
+
+> **Work needed for full rubric credit:** Identify the AI tools actually used, explain why the team chose each tool, and describe the Project 1 lessons that informed those choices.
+
+Table 1. Technology, role, location, and rationale inferred from its implementation.
+
+| Tool | Purpose and where used | Rationale and tradeoff |
 |---|---|---|
-| Ingredient tracker | Complete | Create, view, update, delete, and adjust pantry ingredients; store quantity, unit, expiry date, and nutrition information. |
-| Weekly meal plan provider | Complete | Generate a seven-day read-only plan from saved recipes using expiry-first or pantry-coverage priorities, with a combined shopping list. |
-| Expiry date tracker | Complete | Show ingredient expiry status and use eligible dates when calculating pantry coverage and plans. |
-| Meal storing | Complete | Save, search, edit, and delete recipes for later reference; calculate recipe shopping shortfalls against pantry stock. |
+| Java 21 and Spring Boot | Backend controllers and services; [build definition](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml) | Typed domain models, dependency injection, and HTTP routing support separation by feature; a server runtime must be deployed. |
+| HTML, CSS, JavaScript | Browser interface in [static resources](https://github.com/LandonRenaud/cs3300-Group22-project2/tree/main/project2/src/main/resources/static) | Standard browser technologies support a simple interface without a separate frontend build. |
+| Firebase Authentication | Email/password account and token verification in [auth](https://github.com/LandonRenaud/cs3300-Group22-project2/tree/main/project2/src/main/java/com/cs3300/project2/auth) | Managed identity avoids implementing password storage; requests depend on Firebase availability. |
+| Firebase Realtime Database | User-scoped pantry, meals and saved plans via [RealtimeDatabaseDocuments](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/RealtimeDatabaseDocuments.java) | Persistent JSON data and user rules fit the data model; network reads introduce latency. |
+| USDA FoodData Central | Food search and nutrition facts through [FoodDataCentralProvider](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralProvider.java) | Reuses a nutrition source instead of maintaining a food catalog; the service and quota are external dependencies. |
+| JUnit, Spring test support, JaCoCo | Automated tests and coverage in [pom.xml](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml) | Repeatable checks cover rules and HTTP behavior; coverage alone does not prove correctness. |
+| GitHub Actions and App Engine | [CI and deployment](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/.github/workflows/proj2_CICD.yml) | Automates verification and deployment after pushes to main; cloud configuration still requires maintenance. |
 
-## Main user flow
+**Team input required:** identify all AI tools actually used, why each was chosen, and what Project 1 taught the team. The source alone does not establish tool selection or the team's reasons. The rationale above describes technical tradeoffs, not a verified account of the team's historical decisions.
 
-1. Create an account or sign in with an email address and password.
-2. Add ingredients directly or search USDA FoodData Central and import a selected food's nutrition facts.
-3. Record inventory quantity and optional expiry date. Review expiry and nutrition information in the pantry.
-4. Save recipes with ingredient quantities.
-5. Review an individual recipe's shopping list for a chosen cooking date, or generate a weekly plan from saved recipes and current pantry stock.
+## 3. Requirements and MMFs
 
-The app does not generate new recipes. A weekly plan is a preview and does not save itself or deduct inventory.
+> **Work needed for full rubric credit:** Explain how the team identified and prioritized requirements, and document any scope changes and the reasons for them.
 
-## Architecture and design patterns
+Functional requirements include account creation and sign-in; user-specific storage; create, read, update and delete operations for pantry items and recipes; expiry reporting; food search and nutrition import; and weekly planning. Non-functional requirements include persistence across restarts, separating user data, keeping service keys off the browser, testability, and deployment as a web application. The [project requirements](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/PROJECT_REQUIREMENTS.md) explicitly specify authentication, persistence, Firebase, and three patterns.
 
-The Spring Boot application is organized by feature under `com.cs3300.project2`:
+Table 2. MMFs, user stories, acceptance criteria, and implementation status.
 
-- `auth` handles Firebase account operations and verifies ID tokens for authenticated API access.
-- `ingredient` contains pantry models, factories, services, repositories, and expiry/nutrition behavior.
-- `meal` contains recipe models, factories, services, repositories, and shopping-list calculations.
-- `food` integrates with USDA FoodData Central for search and food details.
-- `mealplan` contains saved weekly plans, weekly plan generation, and planning strategies.
-- `common` contains shared Firebase configuration, user context, database access, clock configuration, and API error handling.
+| MMF | User story | Acceptance criteria | Status in source |
+|---|---|---|---|
+| Ingredient tracker | As a user, I want to record what I own so I can see quantities and nutrition. | Add, list, update, delete and adjust ingredients; store quantity, unit and nutrition. | Implemented; see [ingredient service](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/ingredient/IngredientService.java). |
+| Weekly meal plan | As a user, I want a week of saved meals matched to my pantry so I can plan purchases. | Choose a start date and strategy; receive seven days and aggregate shortfalls when recipes exist; avoid consuming saved inventory. | Implemented as preview; see [plan service](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java). |
+| Expiry tracker | As a user, I want to know what expires soon so I can use it in time. | Show status for past, soon, future and missing dates; exclude expired stock on a meal date. | Implemented; see [expiry tracker](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/ingredient/ExpiryTracker.java). |
+| Meal storage | As a user, I want to save recipes and see missing ingredients before shopping. | Create, find, edit and delete meals; calculate ingredient shortfalls. | Implemented; see [meal service](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/meal/MealService.java). |
 
-The code uses the required patterns as follows:
+These statuses describe source implementation, not an independent claim about every live deployment. The four MMFs were specified as the minimum scope in the requirements, making them a defensible priority over enhancements. **Team input required:** explain how requirements were actually gathered and prioritized, and identify scope changes and their reasons; the repository does not establish that history.
 
-- **Singleton-style shared services:** Spring manages application components such as services, repositories, Firebase clients, and factories as singleton-scoped beans by default. There are no hand-written global Singleton classes; dependency injection controls the shared instances.
-- **Factory:** `IngredientFactory`, `MealFactory`, `MealPlanFactory`, and `SavedWeeklyMealPlanFactory` create domain objects from input data.
-- **Strategy:** `MealSelectionStrategy` defines the selection behavior; `PlanningStrategy` implements `EXPIRY_FIRST` and `PANTRY_FIRST`.
+## 4. Architecture and Design
 
-## Data, authentication, and external services
+> **Work needed for full rubric credit:** Add captioned system architecture, Google Cloud deployment, and UML sequence diagrams; explain the actual design alternatives considered and their impacts.
 
-Firebase Authentication supports email/password registration, login, and token refresh. API requests that access user data require the signed-in user's Firebase ID token. The backend uses that identity to scope Realtime Database paths beneath `/users/{uid}/`. Ingredients, meals, and saved weekly meal plans are stored under that user path in the `ingredients`, `meals`, and `savedMealPlans` collections, so users have separate persistent data.
+The browser submits JSON using `fetch`; Spring controllers route it to feature services. Services validate and coordinate domain rules and use repository interfaces for persistence. Firebase authentication verifies identity, while database requests access `/users/{uid}/ingredients`, `/meals`, and `/savedMealPlans` using the ID token. A separate backend provider calls USDA for food search and maps results into application nutrition objects. Nutrition saved with an ingredient is a snapshot and does not require a USDA lookup every time the pantry is viewed. [API helper](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/resources/static/api.js); [database access](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/RealtimeDatabaseDocuments.java).
 
-Realtime Database rules must deny root-level access and allow reads/writes only for an authenticated user whose UID matches the path UID. The backend sends the ID token with each database REST request. Firebase settings and the USDA API key are read server-side from environment variables; they are not embedded in browser JavaScript.
+**Diagram 1: System architecture — team to add.** Show browser, Spring Boot controllers/services, Firebase Auth and Realtime Database, and USDA with request directions.
 
-USDA FoodData Central provides generic and branded food records. Nutrition facts imported into pantry ingredients are stored as a snapshot with the source and basis, so later app use does not require a live lookup for those saved facts.
+**Diagram 2: Google Cloud deployment — team to add.** Show browser, App Engine Java service, Firebase services, USDA, and GitHub Actions deployment.
 
-Food search shows generic records before branded products, separates branded results, waits 700 ms after typing stops, and caches repeated searches and details server-side. The pantry keeps the user's search phrase as the ingredient name and records the selected USDA description and food ID as nutrition provenance. Recipe ingredient entry uses the same autocomplete; a pantry ingredient can also be selected to copy its name and unit.
+**Diagram 3: Ingredient creation sequence — team to add.** Trace user, browser `POST /api/ingredients`, token filter, controller, service, factory, repository, database, and response.
 
-## API overview
+The implementation separates interface from persistence, so services can use in-memory repositories in tests while deployment uses Firebase. A direct database call in each controller would reduce layers but duplicate storage and business logic. USDA calls run server-side, which centralizes the external API integration and keeps its key out of browser code. The tradeoff is an extra network hop and a dependency on the backend. Saving nutrition snapshots avoids repeated calls but does not automatically update existing records when USDA changes data.
 
-The browser app uses these API route groups:
+These are design tradeoffs visible in the code, not verified claims that the team formally considered every alternative. The planning algorithm matches ingredient names ignoring case and compares quantities without unit conversion. Users therefore need compatible units; otherwise a pantry match can be misleading.
 
-| Route | Purpose |
+## 5. Design Patterns
+
+> **Work needed for full rubric credit:** Add a captioned class diagram for each of the singleton, factory, and strategy patterns, showing their participants and relationships.
+
+### Singleton
+
+[FirebaseClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/FirebaseClient.java) and [FoodDataCentralClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralClient.java) use a private constructor, a static holder, and `getInstance()` to share one HTTP transport per class. The shared transport can reuse connections and keeps client configuration centralized. The tradeoff is global access that can make substitution and isolated testing harder. Spring also manages many components as singleton-scoped beans; that is separate from the explicit holder implementation.
+
+**Diagram 4: Singleton participants — team to add.** Show client, holder, private instance and consumers.
+
+### Factory
+
+[IngredientFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/ingredient/IngredientFactory.java) normalizes names and units, checks quantities and provides defaults. [MealFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/meal/MealFactory.java) validates and merges recipe lines; [MealPlanFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/MealPlanFactory.java) assembles days and shopping totals. Central creation rules reduce duplication and make valid objects more consistent. Factories add indirection and must evolve with the model; they do not by themselves prevent every other caller from constructing a record directly.
+
+**Diagram 5: Factory participants — team to add.** Show ingredient service, factory, request and ingredient.
+
+### Strategy
+
+[MealSelectionStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/MealSelectionStrategy.java) defines selection over evaluated candidates. [PlanningStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/PlanningStrategy.java) implements expiry-first and pantry-first ordering; [WeeklyMealPlanService](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java) evaluates candidates and invokes `select`. The policies express different priorities without duplicating stock allocation. The current service accepts the enum, so a new algorithm still requires changing the enum/API rather than simply plugging in an arbitrary implementation. This structure is more elaborate than a single fixed comparator.
+
+**Diagram 6: Strategy participants — team to add.** Show service, strategy interface, enum and candidate.
+
+## 6. AI-Assisted Implementation and Agentic Workflow
+
+> **Work needed for full rubric credit:** Document actual prompts, AI outputs, human changes and verification, successes and failures, and measured productivity or quality effects; link the Agentic AI Workflow Report and add the team?s own analysis.
+
+An authorized review of a November 19 Codex conversation provides a concrete example of human-directed iteration. The user reported that branded USDA results made ingredient matching unreliable and asked: "Would using a different API be better, or is there a different, more elegant solution?" After discussing options, the user authorized implementation. The user then reported chicken breast still appeared missing, requested removing unit matching, and later asked to prioritize generic food results while retaining branded searches and adding autocomplete to meal creation. They also adjusted the autocomplete delay from one second to 700 ms. Current evidence of the resulting design is in [food-search.js](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/resources/static/food-search.js), [FoodDataCentralProvider](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralProvider.java), and [MealFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/meal/MealFactory.java). The conversation shows the human identifying defects and directing revisions; it does not establish which edits were typed manually or how much time was saved. The user also pasted a failing `MealServiceTest.shoppingListComparesAgainstPantry` result after the change, demonstrating that automated verification exposed a discrepancy requiring attention. The current test run below establishes the present suite result, not precisely when or how that historical failure was fixed.
+
+This is a bounded workflow: a human defined a food-matching problem and constrained the behavior; Codex assisted with design and changes; the human assessed the interface and test output and redirected the work. The session also contains a correction asking the agent not to implement changes when only a question was asked. That illustrates why task boundaries and human oversight mattered. A separate Agentic AI Workflow Report was not located in the repository; the team should add its link. **Team input required:** add other actual tools, prompts, output, manual changes and measured time or defect evidence. The team's analysis and reflections must be its own writing under the assignment instructions.
+
+## 7. Testing Strategy, Execution and AI Tool Analysis
+
+> **Work needed for full rubric credit:** Document system test outcomes and actual AI use in both black-box and white-box testing. Supply comparable evidence for AI-assisted versus traditional testing across time, defects, coverage, edge cases, and maintainability; verify representative case results against their assertions.
+
+The repository uses JUnit tests for domain services and factories, Spring controller tests for HTTP behavior, and test stores or in-memory repositories for persistence adapters. This allows business rules to be exercised without contacting live Firebase. Black-box examples focus on the output for user-visible inputs, such as expiry dates and shopping shortfalls. White-box examples target allocation, duplicate names, date bounds and decimal behavior. Tests of adapters and mocked clients check integration boundaries; they do not establish that an actual deployed Firebase or USDA instance is reachable. Manual end-to-end checks against a deployed environment are a separate system-testing activity and need their own recorded results.
+
+Table 3. Representative automated checks in the repository. Expected behavior is drawn from the test names and assertions; execution results are reported separately.
+
+| Case | Expected behavior | Actual result | Evidence |
+|---|---|---|---|
+| An expiry date before today | Mark the ingredient expired. | Passed: assertions met in December 8 run. | [ExpiryTrackerTest](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/test/java/com/cs3300/project2/ingredient/ExpiryTrackerTest.java) |
+| A date today or within three days | Mark it expiring soon. | Passed: assertions met in December 8 run. | Same expiry test class. |
+| No saved recipes | Produce an empty weekly plan. | Passed: assertions met in December 8 run. | [WeeklyMealPlanServiceTest](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/test/java/com/cs3300/project2/mealplan/WeeklyMealPlanServiceTest.java) |
+| Weekly pantry allocation | Allocate stock once and leave saved inventory unchanged. | Passed: assertions met in December 8 run. | Same weekly planning test class. |
+| Different planning priorities | Expiry-first and pantry-first can select different meals. | Passed: assertions met in December 8 run. | Same weekly planning test class. |
+| Cooking after an ingredient expires | Exclude that batch from available shopping-list stock. | Passed: assertions met in December 8 run. | [MealServiceTest](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/test/java/com/cs3300/project2/meal/MealServiceTest.java) |
+
+**Execution and coverage:** On December 8, 2026, `mvn -o --batch-mode --no-transfer-progress verify` completed successfully on the local checkout: 184 tests, 0 failures, 0 errors, 0 skipped. JaCoCo reported 699 of 797 lines covered (87.7%) and 319 of 451 branches covered (70.7%) across the 72 analyzed classes. These figures describe this local automated run and instrumented code, not deployed system coverage or proof of defect absence. The initial wrapper attempt could not write to its cache, so installed Maven and cached dependencies were used offline. The tests in Table 3 all passed in this run; their assertions, rather than a production system test, define the observed cases. [Maven configuration](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml).
+
+**Team input required:** identify actual AI tools and how they were applied to black-box and white-box testing. Provide recorded results for AI-assisted versus traditional testing: development time, defects, coverage, edge cases and maintainability. Without comparable measurements the project cannot substantiate a numerical advantage. Record actual manual/system test outcomes separately from unit-test assertions and link supporting run logs.
+
+## 8. Deployment and Delivery
+
+> **Work needed for full rubric credit:** Verify the deployed URL and release link, and fill any missing configuration or deployment details needed to reproduce the release.
+
+The application uses Java 21 on App Engine Standard as described in [app.yaml](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/app.yaml). The [workflow](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/.github/workflows/proj2_CICD.yml) checks out code, sets up JDK 21, runs Maven `verify`, and, for a push to `main` after successful tests, authenticates to Google Cloud using Workload Identity Federation and deploys the App Engine service. GitHub Actions variables specify the project, identity provider and deployment account; GitHub secrets supply Firebase configuration and `FDC_API_KEY` as application environment variables. These values are provided to the deployed service configuration; access to that configuration should be restricted. No Dockerfile is required by this deployment path.
+
+For reproducible local setup, Firebase rules, manual deployment and troubleshooting, see the [install guide](install-guide.html). The repository lists the [deployed application](https://cs3300-project2-514222.ue.r.appspot.com/), [source repository](https://github.com/LandonRenaud/cs3300-Group22-project2), and [v2.0 tag](https://github.com/LandonRenaud/cs3300-Group22-project2/tree/v2.0). The tag is evidence of a Git tag, not confirmation of a GitHub release or a successful live deployment; check both before submission.
+
+## 9. Challenges and Innovations
+
+> **Work needed for full rubric credit:** Add the team?s own evidence of significant technical, team, or AI challenges, how they were addressed, and the distinctive approaches that resulted.
+
+A concrete design challenge is allocation across a whole week. Using the same pantry quantity for every day would understate purchases. The planner evaluates candidates on copies, then deducts the selected meal's stock from its working copy for later days, while leaving the database unchanged. It allocates eligible earlier-expiring batches first. See [WeeklyMealPlanService](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java) and its tests.
+
+Nutrition integration has a different constraint: external records have their own descriptions and measurement basis. The app preserves the user's search phrase as the pantry name, records source and basis, and stores nutrition snapshots. This helps matching while preserving provenance, but does not solve synonyms or unit conversion. The implementation's separate generic and branded searches and timed caches reduce repeated lookups, while a server outage or API quota can still interrupt new searches.
+
+Another limitation is meal-list refresh: the browser requests a shopping list per meal and waits for the cards. Each calculation reads the meal and pantry. The team observed a repeatable delay around seven meals; the cause is not yet established by timing evidence. This architecture is a useful performance investigation target, not proof of a particular bottleneck. **Team input required:** add actual team/AI challenges, decisions and lessons.
+
+## 10. Project Outcomes and Evaluation
+
+> **Work needed for full rubric credit:** Write the team?s critical evaluation of objectives and AI effectiveness, supported by relevant quantitative and qualitative evidence, including actual system outcomes.
+
+Table 4. Outcomes against the four original MMFs.
+
+| Objective | Source status | Evidence and qualification |
+|---|---|---|
+| Track ingredients | Implemented | Controller, service, repository and UI exist; live service and database rules require deployment verification. |
+| Provide a weekly plan | Implemented | Seven-day allocation and two strategies are present; plans use saved recipes and may repeat them. |
+| Track expiry | Implemented | Status reporting and date-aware allocation are present; dates depend on user input. |
+| Store meals | Implemented | Recipes and per-meal shopping calculations exist; units are not converted. |
+
+The code addresses all four scope areas, with a meaningful boundary: a plan is a preview and does not claim to supply a complete daily diet. Tests describe important edge cases, but code presence alone does not prove production reliability or usability. A quantitative conclusion about coverage, performance or changes in productivity needs the corresponding run data. **Team input required:** write the team's critical assessment, including whether AI and agentic work met its goals and evidence supporting that judgment.
+
+## 11. Future Directions
+
+> **Work needed for full rubric credit:** Explain which proposed enhancements and AI tools or practices the team intends to pursue, and why those choices follow from its findings.
+
+Prioritize measurement of the observed meal-list delay by timing the save, list and individual shopping-list requests. If the repeated reads are the bottleneck, consider a batch endpoint that loads pantry data once per refresh, then compare latency and behavior before and after. Add explicit unit compatibility and conversions before using quantities from differently scaled units. Improve matching for synonyms and provide warnings when nutritional basis differs from inventory units. Consider generating a broader set of daily meals or nutrition targets only after defining their requirements and safety boundaries.
+
+For future AI use, record prompts, generated output, human changes, review decisions and elapsed time as work occurs. Define comparable tasks and measurement criteria before comparing testing approaches. **Team input required:** describe improvements and tools the team actually intends to explore.
+
+## 12. Team Contributions and Professional Presentation
+
+> **Work needed for full rubric credit:** Fill in each member?s contributions, then verify site navigation, figure captions, diagram readability, and working links before submission.
+
+Table 5. Team member contributions.
+
+| Team member | Main contributions (features, components, documents) |
 |---|---|
-| `/api/auth` | `POST /register`, `POST /login`, `POST /refresh`, and authenticated `GET /me`. |
-| `/api/ingredients` | `GET` list, `GET /nutrition`, `GET /expiry`, `GET /{id}`, `POST`, `PUT /{id}`, `PATCH /{id}/quantity`, and `DELETE /{id}`. |
-| `/api/meals` | `GET` list/search (optional `q`), `GET /{id}`, `GET /{id}/shopping-list` (optional ISO `onDate`), `POST`, `PUT /{id}`, and `DELETE /{id}`. |
-| `/api/foods` | `GET /search` (optional `q`) and `GET /{foodId}` for FoodData Central search and details. |
-| `/api/meal-plans/weekly` | `GET /weekly` with required ISO `startDate` and optional `strategy` (`EXPIRY_FIRST` by default or `PANTRY_FIRST`). |
-| `/api/meal-plans/saved` | `GET` list, `GET /{id}`, `POST`, and `DELETE /{id}` for saved weekly plans. |
-
-Most API routes require authentication; registration, login, and token refresh are the entry points used to establish an authenticated session. API inputs and date formats are described in the relevant controller classes in `project2/src/main/java/com/cs3300/project2`.
-
-## Shopping-list and weekly-plan responses
-
-`GET /api/meals/{id}/shopping-list?onDate=YYYY-MM-DD` returns each recipe line's `needed`, `onHand`, and `toBuy` quantities. If `onDate` is omitted, the app uses today's date from its configured clock. Dates must be valid ISO calendar dates from year 0001 through 9999. For each line, `onHand` is eligible pantry stock remaining before that line; earlier lines in the same recipe cannot reuse it. For example, if a recipe needs 3 eggs and there is 1 eligible egg plus 5 expired eggs, it reports 1 on hand and 2 to buy. Expiring-today stock is available for a plan checked on that date and not the following day. Unrepresentable pantry totals and invalid dates are rejected with HTTP 400.
-
-`GET /api/meal-plans/weekly?startDate=YYYY-MM-DD&strategy=EXPIRY_FIRST` returns `startDate`, the selected `strategy`, seven `days` (each with its date, selected meal, and ingredient allocations), and a `shoppingList` containing only shortfalls aggregated by ingredient name and unit. Allocations include `needed`, `fromPantry`, and `toBuy`. When there are no usable saved recipes, the response contains empty lists. Invalid parameters and unrepresentable weekly quantity totals return HTTP 400.
-
-## Planning and inventory rules
-
-- Pantry matching compares ingredient names without case sensitivity and ignores units. Quantities are compared directly, without unit conversion; matching recipe and pantry quantities should use compatible scales.
-- Expiry dates are eligible through the expiry date itself. Expired batches are excluded; batches expiring on the selected cooking date and undated batches remain eligible.
-- A saved-recipe shopping-list check treats each recipe independently and does not deduct inventory.
-- Weekly planning allocates each pantry quantity at most once across the seven days and consumes earlier-expiring eligible batches first. Recipes may repeat. The plan is a preview and leaves stored inventory unchanged.
-- `EXPIRY_FIRST` prioritizes earliest-expiring usable stock and then pantry coverage. `PANTRY_FIRST` prioritizes average fulfilled fraction of recipe ingredient lines and then expiry. Stable tie-breakers prefer less repetition and then meal name and ID.
-- The planner does not optimize a nutrition target, create recipes, convert units, or produce a full daily dietary plan. Recipe quantities describe one preparation of each saved recipe.
-
-## Testing
-
-The repository contains JUnit tests for authentication, Firebase client behavior, food search/provider/mapping, ingredient and expiry behavior, meal and shopping-list behavior, factories, repository adapters, controllers, and weekly planning. The continuous integration workflow runs `bash ./mvnw --batch-mode --no-transfer-progress verify` with Java 21 on pushes and pull requests. Tests use test-profile in-memory repositories and mocked/exchange-tested external-service clients; they do not require live Firebase or USDA credentials.
-
-To run the suite locally, follow the [Install Guide](install-guide.html) and run `./mvnw verify` from `project2` (Windows: `./mvnw.cmd verify`).
-
-## Deployment
-
-The GitHub Actions workflow `.github/workflows/proj2_CICD.yml` runs verification for pushed branches and pull requests to `main`. A push to `main` deploys the app to Google App Engine after tests pass. The workflow uses GitHub Actions variables `GCP_PROJECT_ID`, `GCP_WORKLOAD_IDENTITY_PROVIDER`, and `GCP_DEPLOY_SERVICE_ACCOUNT`, and secrets `FIREBASE_WEB_API_KEY`, `FIREBASE_DATABASE_URL`, and `FDC_API_KEY`. See the [Install Guide](install-guide.html) for configuration and setup details.
-
-## Project links
-
-- [Install Guide](install-guide.html)
-- [Release Notes](release-notes.html)
-- [Source repository](https://github.com/LandonRenaud/cs3300-Group22-project2)
-- Live GCP URL: **Add the deployed URL before submission.**
+|  |  |
+|  |  |
+|  |  |
+|  |  |
