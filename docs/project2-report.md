@@ -16,7 +16,7 @@ This report documents the implementation in the repository. Team members should 
 8. [Deployment and Delivery ?](#8-deployment-and-delivery)
 9. [Challenges and Innovations ?](#9-challenges-and-innovations)
 10. [Project Outcomes and Evaluation ?](#10-project-outcomes-and-evaluation)
-11. [Future Directions ?](#11-future-directions)
+11. [Future Directions](#11-future-directions)
 12. [Team Contributions and Professional Presentation ?](#12-team-contributions-and-professional-presentation)
 
 The evidence-based analysis in this draft should be reviewed and rewritten by the team in its own words as required by the assignment. Source links below point to the repository's current main branch. The implementation is described from the checked-out source; implementation status is not evidence that every deployed configuration has been independently verified.
@@ -161,12 +161,16 @@ Another limitation is meal-list refresh: the browser requests a shopping list pe
 
 Table 4. Outcomes against the four original MMFs.
 
-| Objective | Source status | Evidence and qualification |
-|---|---|---|
-| Track ingredients | Implemented | Controller, service, repository and UI exist; live service and database rules require deployment verification. |
-| Provide a weekly plan | Implemented | Seven-day allocation and two strategies are present; plans use saved recipes and may repeat them. |
-| Track expiry | Implemented | Status reporting and date-aware allocation are present; dates depend on user input. |
-| Store meals | Implemented | Recipes and per-meal shopping calculations exist; units are not converted. |
+| Objective | Status |
+|---|---|
+| Ingredient Tracker | Implemented |
+| Weekly Meal Plan Provider | Implemented |
+| Expiry Date Tracker | Implemented |
+| Meal Storing | Implemented |
+
+**Ingredient Tracker**
+_As a user, I want to record what I own so I can see quantities and nutrition._
+N
 
 The code addresses all four scope areas, with a meaningful boundary: a plan is a preview and does not claim to supply a complete daily diet. Tests describe important edge cases, but code presence alone does not prove production reliability or usability. A quantitative conclusion about coverage, performance or changes in productivity needs the corresponding run data. **Team input required:** write the team's critical assessment, including whether AI and agentic work met its goals and evidence supporting that judgment.
 
