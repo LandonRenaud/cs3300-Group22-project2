@@ -153,24 +153,45 @@ This is a bounded workflow: a human defined a food-matching problem and constrai
 
 ## 7. Testing Strategy, Execution and AI Tool Analysis
 
-> **Work needed for full rubric credit:** Document system test outcomes and actual AI use in both black-box and white-box testing. Supply comparable evidence for AI-assisted versus traditional testing across time, defects, coverage, edge cases, and maintainability; verify representative case results against their assertions.
+### Test Strategy
 
-The repository uses JUnit tests for domain services and factories, Spring controller tests for HTTP behavior, and test stores or in-memory repositories for persistence adapters. This allows business rules to be exercised without contacting live Firebase. Black-box examples focus on the output for user-visible inputs, such as expiry dates and shopping shortfalls. White-box examples target allocation, duplicate names, date bounds and decimal behavior. Tests of adapters and mocked clients check integration boundaries; they do not establish that an actual deployed Firebase or USDA instance is reachable. Manual end-to-end checks against a deployed environment are a separate system-testing activity and need their own recorded results.
+For both whitebox and blackbox testing, test cases were manually created and written with AI. Whitebox testing focused on code coverage and blackbox testing focused on behavior.
 
-Table 3. Representative automated checks in the repository. Expected behavior is drawn from the test names and assertions; execution results are reported separately.
+#### Whitebox Testing
+JUnit was used to set up and run unit and integration tests. The unit tests called the weekly meal planner directly and checked the results it returned. The integration tests used Spring MockMvc to send requests and check HTTP status codes and values in the JSON responses.
 
-| Case | Expected behavior | Actual result | Evidence |
-|---|---|---|---|
-| An expiry date before today | Mark the ingredient expired. | Passed: assertions met in December 8 run. | [ExpiryTrackerTest](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/test/java/com/cs3300/project2/ingredient/ExpiryTrackerTest.java) |
-| A date today or within three days | Mark it expiring soon. | Passed: assertions met in December 8 run. | Same expiry test class. |
-| No saved recipes | Produce an empty weekly plan. | Passed: assertions met in December 8 run. | [WeeklyMealPlanServiceTest](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/test/java/com/cs3300/project2/mealplan/WeeklyMealPlanServiceTest.java) |
-| Weekly pantry allocation | Allocate stock once and leave saved inventory unchanged. | Passed: assertions met in December 8 run. | Same weekly planning test class. |
-| Different planning priorities | Expiry-first and pantry-first can select different meals. | Passed: assertions met in December 8 run. | Same weekly planning test class. |
-| Cooking after an ingredient expires | Exclude that batch from available shopping-list stock. | Passed: assertions met in December 8 run. | [MealServiceTest](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/test/java/com/cs3300/project2/meal/MealServiceTest.java) |
+#### Blackbox Testing
+Python 3 with urllib and json tested HTTP requests and checked responses. The test suite ran the Spring Boot application with Java 21.
 
-**Execution and coverage:** On December 8, 2026, `mvn -o --batch-mode --no-transfer-progress verify` completed successfully on the local checkout: 184 tests, 0 failures, 0 errors, 0 skipped. JaCoCo reported 699 of 797 lines covered (87.7%) and 319 of 451 branches covered (70.7%) across the 72 analyzed classes. These figures describe this local automated run and instrumented code, not deployed system coverage or proof of defect absence. The initial wrapper attempt could not write to its cache, so installed Maven and cached dependencies were used offline. The tests in Table 3 all passed in this run; their assertions, rather than a production system test, define the observed cases. [Maven configuration](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml).
+### Test Cases and Outcomes
 
-**Team input required:** identify actual AI tools and how they were applied to black-box and white-box testing. Provide recorded results for AI-assisted versus traditional testing: development time, defects, coverage, edge cases and maintainability. Without comparable measurements the project cannot substantiate a numerical advantage. Record actual manual/system test outcomes separately from unit-test assertions and link supporting run logs.
+#### Whitebox Testing
+[Whitebox Test Cases](Group_22_Project2_Testing.pdf#page=6)
+
+#### Blackbox Testing
+[Blackbox Test Cases](Group_22_Project2_Testing.pdf#page=9)
+
+#### Outcome
+Execution and coverage: On December 8, 2026, `mvn -o --batch-mode --no-transfer-progress verify` completed successfully on the local checkout: 184 tests, 0 failures, 0 errors, 0 skipped. JaCoCo reported 699 of 797 lines covered (87.7%) and 319 of 451 branches covered (70.7%) across the 72 analyzed classes. These figures describe this local automated run and instrumented code, not deployed system coverage or proof of defect absence. The initial wrapper attempt could not write to its cache, so installed Maven and cached dependencies were used offline. The tests in Table 3 all passed in this run; their assertions, rather than a production system test, define the observed cases. [Maven configuration](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml).
+
+### AI Tools in Testing
+
+#### Whitebox Testing
+Codex assisted with writing test cases to increase code coverage and verify manually written test cases.
+
+#### Blackbox Testing
+Codex helped generate the cases and a Python script. Codex turned written requirements into test cases and helped write a repeatable HTTP script. It helped identify less obvious inputs and review responses.
+
+### Comparative Analysis
+
+|  | Traditional Testing | AI-Assisted Testing |
+| --- | --- | --- |
+| Development Time | Not recorded  | Development time was not measured. The final run took about 0.114 seconds, including data setup and cleanup after server startup  |
+| Defects Found | Existing cases passed; no earlier defect count was provided  | No confirmed application bugs in the additional run. One incorrect test check was corrected |
+| Coverage              | Authentication, access, and expiry labels without AI                                                              | 14 additional HTTP cases were executed and passed                                                                                             |
+| Edge Cases Caught              | Includes invalid credentials and expiry-status boundaries               | Adds decimals, repeated ingredients, invalid dates, empty plans, stock allocation, and overflow              |
+| Ease of Writing and Maintaining Tests                               | Manual cases are easy to follow but need the same account, data, and setup for another run. Complete code coverage is difficult due to the size of the codebase               | The script reuses request, checking, and cleanup steps. Endpoint or requirement changesstill need updates               |
+
 
 ## 8. Deployment and Delivery
 
