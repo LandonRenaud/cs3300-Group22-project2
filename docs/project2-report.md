@@ -12,8 +12,8 @@ This report documents the implementation in the repository. Team members should 
 4. [Architecture and Design ?](#4-architecture-and-design)
 5. [Design Patterns ?](#5-design-patterns)
 6. [AI-Assisted Implementation and Agentic Workflow ?](#6-ai-assisted-implementation-and-agentic-workflow)
-7. [Testing Strategy, Execution and AI Tool Analysis ?](#7-testing-strategy-execution-and-ai-tool-analysis)
-8. [Deployment and Delivery ?](#8-deployment-and-delivery)
+7. [Testing Strategy, Execution and AI Tool Analysis](#7-testing-strategy-execution-and-ai-tool-analysis)
+8. [Deployment and Delivery](#8-deployment-and-delivery)
 9. [Challenges and Innovations ?](#9-challenges-and-innovations)
 10. [Project Outcomes and Evaluation ?](#10-project-outcomes-and-evaluation)
 11. [Future Directions ?](#11-future-directions)
@@ -160,11 +160,11 @@ Codex helped generate the cases and a Python script. Codex turned written requir
 
 ## 8. Deployment and Delivery
 
-> **Work needed for full rubric credit:** Verify the deployed URL and release link, and fill any missing configuration or deployment details needed to reproduce the release.
+The application uses Java 21 on App Engine Standard as described in [app.yaml](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/app.yaml). The [workflow](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/.github/workflows/proj2_CICD.yml) checks out code, sets up JDK 21, runs Maven `verify`, and, for a push to `main` after successful tests, authenticates to Google Cloud using Workload Identity Federation and deploys on App Engine.
+GitHub Actions variables specify the project, identity provider and deployment account. GitHub secrets supply Firebase configuration (Database URL and API) and FDC API key as application environment variables.
 
-The application uses Java 21 on App Engine Standard as described in [app.yaml](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/app.yaml). The [workflow](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/.github/workflows/proj2_CICD.yml) checks out code, sets up JDK 21, runs Maven `verify`, and, for a push to `main` after successful tests, authenticates to Google Cloud using Workload Identity Federation and deploys the App Engine service. GitHub Actions variables specify the project, identity provider and deployment account; GitHub secrets supply Firebase configuration and `FDC_API_KEY` as application environment variables. These values are provided to the deployed service configuration; access to that configuration should be restricted. No Dockerfile is required by this deployment path.
-
-For reproducible local setup, Firebase rules, manual deployment and troubleshooting, see the [install guide](install-guide.html). The repository lists the [deployed application](https://cs3300-project2-514222.ue.r.appspot.com/), [source repository](https://github.com/LandonRenaud/cs3300-Group22-project2), and [v2.0 tag](https://github.com/LandonRenaud/cs3300-Group22-project2/tree/v2.0). The tag is evidence of a Git tag, not confirmation of a GitHub release or a successful live deployment; check both before submission.
+Repository: [Repository](https://github.com/LandonRenaud/cs3300-Group22-project2)
+Live URL: [Deployed Application](https://cs3300-project2-514222.ue.r.appspot.com/) 
 
 ## 9. Challenges and Innovations
 
