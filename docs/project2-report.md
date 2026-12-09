@@ -7,13 +7,13 @@ This report documents the implementation in the repository. Team members should 
 ? indicates a section that needs more work for full rubric credit.
 
 1. [Introduction and Background](#1-introduction-and-background)
-2. [Software Technologies and Tool Rationale ?](#2-software-technologies-and-tool-rationale)
+2. [Software Technologies and Tool Rationale](#2-software-technologies-and-tool-rationale)
 3. [Requirements and MMFs](#3-requirements-and-mmfs)
 4. [Architecture and Design](#4-architecture-and-design)
 5. [Design Patterns](#5-design-patterns)
 6. [AI-Assisted Implementation and Agentic Workflow](#6-ai-assisted-implementation-and-agentic-workflow)
-7. [Testing Strategy, Execution and AI Tool Analysis ?](#7-testing-strategy-execution-and-ai-tool-analysis)
-8. [Deployment and Delivery ?](#8-deployment-and-delivery)
+7. [Testing Strategy, Execution and AI Tool Analysis](#7-testing-strategy-execution-and-ai-tool-analysis)
+8. [Deployment and Delivery](#8-deployment-and-delivery)
 9. [Challenges and Innovations ?](#9-challenges-and-innovations)
 10. [Project Outcomes and Evaluation](#10-project-outcomes-and-evaluation)
 11. [Future Directions](#11-future-directions)
@@ -37,21 +37,26 @@ The development of Gather was aided through Jira task tracking, in whidh tasks w
 
 ## 2. Software Technologies and Tool Rationale
 
-> **Work needed for full rubric credit:** Identify the AI tools actually used, explain why the team chose each tool, and describe the Project 1 lessons that informed those choices.
+For Gather, we kept the Java, Spring Boot, Maven, Firebase, and Google Cloud setup we used for LocalLens in Project 1. We already knew how to build and deploy a web application with these tools, so we could spend more time on the pantry and meal planning features. We added USDA FoodData Central so users could look up a food and fill in its nutrition facts when adding it to their pantry. See the [LocalLens setup](https://github.com/LandonRenaud/cs3300-Group22-project1/blob/a540d7f/README.md) and [Gather install guide](install-guide.html).
 
-Table 1. Technology, role, location, and rationale inferred from its implementation.
+Table 1. Main technologies and how we used them in Gather.
 
-| Tool | Purpose and where used | Rationale and tradeoff |
+| Tool | How we used it | Why we chose it |
 |---|---|---|
-| Java 21 and Spring Boot | Backend controllers and services. See the [build definition](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml) | Typed domain models, dependency injection, and HTTP routing support separation by feature, but a server runtime must be deployed. |
-| HTML, CSS, JavaScript | Browser interface in [static resources](https://github.com/LandonRenaud/cs3300-Group22-project2/tree/main/project2/src/main/resources/static) | Standard browser technologies support a simple interface without a separate frontend build. |
-| Firebase Authentication | Email/password account and token verification in [auth](https://github.com/LandonRenaud/cs3300-Group22-project2/tree/main/project2/src/main/java/com/cs3300/project2/auth) | Managed identity avoids implementing password storage, but requests depend on Firebase availability. |
-| Firebase Realtime Database | User-scoped pantry, meals and saved plans via [RealtimeDatabaseDocuments](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/RealtimeDatabaseDocuments.java) | Persistent JSON data and user rules fit the data model, though network reads introduce latency. |
-| USDA FoodData Central | Food search and nutrition facts through [FoodDataCentralProvider](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralProvider.java) | Reuses a nutrition source instead of maintaining a food catalog, though the service and quota are external dependencies. |
-| JUnit, Spring test support, JaCoCo | Automated tests and coverage in [pom.xml](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml) | Repeatable checks cover rules and HTTP behavior, but coverage alone does not prove correctness. |
-| GitHub Actions and App Engine | [CI and deployment](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/.github/workflows/proj2_CICD.yml) | Automates verification and deployment after pushes to main, though cloud configuration still requires maintenance. |
+| Java 21, Spring Boot, and Maven | Java and Spring Boot run the backend. Maven manages dependencies and runs the build and tests. [Build configuration](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml) | We were familiar with this setup, and Spring Boot gave us a consistent way to connect frontend requests to each feature. |
+| HTML, CSS, and JavaScript | Build the pantry, recipe, and weekly planner views. [Frontend files](https://github.com/LandonRenaud/cs3300-Group22-project2/tree/main/project2/src/main/resources/static) | Spring Boot can serve these files directly, which keeps local setup and deployment simple. |
+| Firebase Authentication | Handles email and password sign-in and verifies the user's identity. [Authentication code](https://github.com/LandonRenaud/cs3300-Group22-project2/tree/main/project2/src/main/java/com/cs3300/project2/auth) | Firebase handles account management and password storage for us. |
+| Firebase Realtime Database | Stores pantry ingredients, recipes, and saved weekly plans by user. [Database access](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/RealtimeDatabaseDocuments.java) | We needed data to persist between sessions and a way to give each user access to their own records. |
+| USDA FoodData Central | Provides food search results and nutrition facts for the pantry. [Food data provider](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralProvider.java) | The available catalog reduced the amount of information users had to enter by hand. |
+| JUnit, Spring test support, and JaCoCo | Test backend behavior and measure code coverage. [Test configuration](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml) | We could repeat the same checks during development and see which parts of the code needed more tests. |
+| Python 3 | Runs black-box HTTP tests against the running application using `urllib` and `json`. See [Section 7](#7-testing-strategy-execution-and-ai-tool-analysis). | The script lets us repeat the same requests and check the responses with Python's standard library. |
+| GitHub Actions and Google App Engine | Run automated checks and deploy the application to Google Cloud. [Deployment workflow](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/.github/workflows/proj2_CICD.yml) | This gives the team a consistent build and deployment process when updates reach `main`. |
 
-**Team input required:** identify all AI tools actually used, why each was chosen, and what Project 1 taught the team. The source alone does not establish tool selection or the team's reasons. The rationale above describes technical tradeoffs, not a verified account of the team's historical decisions.
+**AI tools and lessons from Project 1**
+
+We used Codex and ChatGPT during development, and our presentation lists GPT-5.6 Luna as part of the project stack. The team was already familiar with Codex from Project 1. For Gather, we used it to help build the weekly meal planner and support black-box and white-box testing. Codex could work directly with the existing recipe and pantry code that the planner depended on. For white-box testing, we also used ChatGPT to work through which inputs would exercise different branches. JUnit let us check the expected results, and JaCoCo showed which paths the tests reached. See the [weekly planner pull request](https://github.com/LandonRenaud/cs3300-Group22-project2/pull/7) and [test and coverage configuration](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml).
+
+One lesson from Project 1 was that we needed to test how features worked together. When we fixed automatic filter refresh in LocalLens, we added an integration test that exercised the search form and map together. In Gather, we followed the same idea by testing how the weekly planner uses recipes, pantry quantities, and expiration dates across several days. We also wrote down the feature requirements, design patterns, and testing expectations so Codex had the same project context when working on different features. See the [LocalLens filter refresh fix](https://github.com/LandonRenaud/cs3300-Group22-project1/pull/22), [Gather planning tests](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/test/java/com/cs3300/project2/mealplan/WeeklyMealPlanServiceTest.java), and [project requirements](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/PROJECT_REQUIREMENTS.md).
 
 ## 3. Requirements and MMFs
 
@@ -223,11 +228,11 @@ Codex helped generate the cases and a Python script. Codex turned written requir
 
 ## 8. Deployment and Delivery
 
-> **Work needed for full rubric credit:** Verify the deployed URL and release link, and fill any missing configuration or deployment details needed to reproduce the release.
+The application uses Java 21 on App Engine Standard as described in [app.yaml](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/app.yaml). The [workflow](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/.github/workflows/proj2_CICD.yml) checks out code, sets up JDK 21, runs Maven `verify`, and, for a push to `main` after successful tests, authenticates to Google Cloud using Workload Identity Federation and deploys on App Engine.
+GitHub Actions variables specify the project, identity provider and deployment account. GitHub secrets supply Firebase configuration (Database URL and API) and FDC API key as application environment variables.
 
-The application uses Java 21 on App Engine Standard as described in [app.yaml](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/app.yaml). The [workflow](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/.github/workflows/proj2_CICD.yml) checks out code, sets up JDK 21, runs Maven `verify`, and, for a push to `main` after successful tests, authenticates to Google Cloud using Workload Identity Federation and deploys the App Engine service. GitHub Actions variables specify the project, identity provider and deployment account; GitHub secrets supply Firebase configuration and `FDC_API_KEY` as application environment variables. These values are provided to the deployed service configuration; access to that configuration should be restricted. No Dockerfile is required by this deployment path.
-
-For reproducible local setup, Firebase rules, manual deployment and troubleshooting, see the [install guide](install-guide.html). The repository lists the [deployed application](https://cs3300-project2-514222.ue.r.appspot.com/), [source repository](https://github.com/LandonRenaud/cs3300-Group22-project2), and [v2.0 tag](https://github.com/LandonRenaud/cs3300-Group22-project2/tree/v2.0). The tag is evidence of a Git tag, not confirmation of a GitHub release or a successful live deployment; check both before submission.
+Repository: [Repository](https://github.com/LandonRenaud/cs3300-Group22-project2)
+Live URL: [Deployed Application](https://cs3300-project2-514222.ue.r.appspot.com/)
 
 ## 9. Challenges and Innovations
 
@@ -290,7 +295,7 @@ Table 5. Team member contributions.
 |---|---|
 | Landon Renaud | Github actions CICD & branch protection, Firebase and USDA API integration, base UI design, ingredient tracking and meal tracking |
 | Renkai Chen |  |
-| Kevin Chen |  |
+| Kevin Chen | Documentation, whitebox testing, presentation slides, audience participation questions and answers  |
 | Lijie Liu | Weekly meal planning and shopping lists, cooking-date-aware ingredient checks, saved weekly plans, authentication and persistence regression tests, and Section 6 of the project report |
-| James Tan |  |
+| James Tan | Initial ingredient tracking and meal storage, expiry date tracking, meal plan factory, Firebase and USDA singleton clients, MockMvc tests for the food API, and Section 2 of the project report |
 | Sergio Chavez |  |
