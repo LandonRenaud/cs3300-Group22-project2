@@ -1,0 +1,55 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Codex" version="24.7.17">
+  <diagram name="Meal selection strategy" id="meal-selection-strategy">
+    <mxGraphModel dx="1100" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="service" value="&lt;b&gt;WeeklyMealPlanService&lt;/b&gt;" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="45" width="475" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="strategy" value="&amp;lt;&amp;lt;enumeration&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;PlanningStrategy&lt;/b&gt;" style="swimlane;html=1;startSize=42;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="35" y="250" width="340" height="130" as="geometry" />
+        </mxCell>
+        <mxCell id="interface" value="&amp;lt;&amp;lt;interface&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;MealSelectionStrategy&lt;/b&gt;" style="swimlane;html=1;startSize=42;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="570" y="250" width="330" height="100" as="geometry" />
+        </mxCell>
+        <mxCell id="candidate" value="&amp;lt;&amp;lt;record&amp;gt;&amp;gt;&lt;br&gt;&lt;b&gt;Candidate&lt;/b&gt;" style="swimlane;html=1;startSize=42;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="595" y="435" width="280" height="135" as="geometry" />
+        </mxCell>
+        <mxCell id="edge0" value="uses selected enum" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;noEdgeStyle=1;exitX=0.35;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="service" target="strategy">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="196" y="190" />
+              <mxPoint x="205" y="190" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge1" value="implements" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=block;endFill=0;dashed=1;dashPattern=6 4;noEdgeStyle=1;exitX=1;exitY=0.4;entryX=0;entryY=0.52;" edge="1" parent="1" source="strategy" target="interface">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" value="selects candidate" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;noEdgeStyle=1;exitX=0.5;exitY=1;entryX=0.5;entryY=0;" edge="1" parent="1" source="interface" target="candidate">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="service_body" value="+ generate(startDate : LocalDate, strategy : PlanningStrategy) : WeeklyMealPlan" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="service">
+          <mxGeometry x="0" y="30" width="475.0" height="60.0" as="geometry" />
+        </mxCell>
+        <mxCell id="strategy_fields" value="EXPIRY_FIRST&lt;br&gt;PANTRY_FIRST" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="strategy">
+          <mxGeometry x="0" y="42" width="340.0" height="44" as="geometry" />
+        </mxCell>
+        <mxCell id="strategy_separator" value="" style="line;direction=east;strokeWidth=1;strokeColor=#29304a;html=1;" vertex="1" parent="strategy">
+          <mxGeometry x="0" y="86" width="340.0" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="strategy_methods" value="+ select(candidates : List) : Candidate" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="strategy">
+          <mxGeometry x="0" y="86" width="340.0" height="44.0" as="geometry" />
+        </mxCell>
+        <mxCell id="interface_body" value="+ select(candidates : List) : Candidate" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="interface">
+          <mxGeometry x="0" y="42" width="330.0" height="58.0" as="geometry" />
+        </mxCell>
+        <mxCell id="candidate_body" value="- meal : Meal&lt;br&gt;- earliestExpiry : LocalDate&lt;br&gt;- coverage : double&lt;br&gt;- previousUses : int" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="candidate">
+          <mxGeometry x="0" y="42" width="280.0" height="93.0" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
