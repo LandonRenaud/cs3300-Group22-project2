@@ -1,10 +1,6 @@
 # Project 2 Report: Gather
 
-This report documents the implementation in the repository. Team members should supply their own reflections, project history, AI evidence, and contributions before submission because those facts cannot be reconstructed reliably from source code alone. Architecture and design-pattern diagrams are included in Sections 4 and 5.
-
 ## Contents
-
-? indicates a section that needs more work for full rubric credit.
 
 1. [Introduction and Background](#1-introduction-and-background)
 2. [Software Technologies and Tool Rationale](#2-software-technologies-and-tool-rationale)
@@ -14,12 +10,10 @@ This report documents the implementation in the repository. Team members should 
 6. [AI-Assisted Implementation and Agentic Workflow](#6-ai-assisted-implementation-and-agentic-workflow)
 7. [Testing Strategy, Execution and AI Tool Analysis](#7-testing-strategy-execution-and-ai-tool-analysis)
 8. [Deployment and Delivery](#8-deployment-and-delivery)
-9. [Challenges and Innovations ?](#9-challenges-and-innovations)
+9. [Challenges and Innovations](#9-challenges-and-innovations)
 10. [Project Outcomes and Evaluation](#10-project-outcomes-and-evaluation)
 11. [Future Directions](#11-future-directions)
-12. [Team Contributions and Professional Presentation ?](#12-team-contributions-and-professional-presentation)
-
-The evidence-based analysis in this draft should be reviewed and rewritten by the team in its own words as required by the assignment. Source links below point to the repository's current main branch. The implementation is described from the checked-out source. Implementation status is not evidence that every deployed configuration has been independently verified.
+12. [Team Contributions and Professional Presentation](#12-team-contributions-and-professional-presentation)
 
 ## 1. Introduction and Background
 
@@ -99,24 +93,23 @@ Figure 3. Ingredient creation sequence.
 
 The following comparisons evaluate the implementation and plausible alternatives. They do not assert that the team formally considered every alternative during development.
 
-The team chose Spring Boot partly because of its familiarity with Java and the framework, allowing it to focus on Gather's features. Alternatives include [FastAPI](https://fastapi.tiangolo.com/features/), which generates interactive API documentation from Python type annotations, and [Django](https://docs.djangoproject.com/en/6.1/ref/contrib/admin/), which provides an administrative interface. Those features could have helped with API exploration or administration, but moving to a Python framework would have introduced a different language and framework to the project.
+The team chose Spring Boot partly because of its familiarity with Java and the framework, allowing it to focus on Gather's features. Alternatives include [FastAPI](https://fastapi.tiangolo.com/features/), which generates interactive API documentation from Python type annotations, and [Django](https://docs.djangoproject.com/en/6.1/ref/contrib/admin/), which provides an administrative interface. Those features could have helped with API exploration or administration, but moving to a Python framework would have introduced a different language and framework to the project that the team was not familiar with, so we ultimately decided to stick with Springboot and Java.
 
-Gather groups classes by feature and separates controllers, services, and repositories. A simpler alternative would place business rules and database calls directly in controllers, reducing the number of classes. The chosen structure makes rules easier to locate and test independently as pantry, meal, and planning behavior interact, though it adds layers to trace when following a request.
+Gather groups classes by feature and separates controllers, services, and repositories. A simpler alternative would place logic and database calls directly in controller classes, reducing the number of classes. The chosen structure makes the code's logic easier to locate and test independently as pantry, meal, and planning behavior interact, though it adds layers to trace when following a request.
 
-Firebase handles authentication and persistent storage, while USDA FoodData Central supplies food and nutrition data. Managing accounts and a database independently or maintaining a local food catalog could offer more control, but would add infrastructure and maintenance work outside Gather's main features. GCP was also required by the project, meaning the team already had a Firebase API integration with the required platform host. USDA supplies an existing catalog, although calls depend on an external service.
+Firebase handles authentication and persistent storage, while USDA FoodData Central supplies food and nutrition data. Using a different food API could potentially improve the website's functionality, or even eliminate the tediousness of adding ingredients. We ultimately stuck with the USDA API because it was free and had a good API rate limit compared to other free nutrition APIs. GCP was also required by the project, meaning the team already had a Firebase API integration with the required platform host.
 
-Singleton clients, factories, and meal-selection strategies address shared HTTP access, consistent object creation, and different planning priorities. Creating clients as needed, constructing objects directly, and using conditional selection logic could result in less classes and easier readability, but would make the code harder to maintain in the long run. The chosen patterns centralize these responsibilities and satisfy the project requirements.
+Singleton clients, factories, and meal-selection strategies address shared HTTP access, consistent object creation, and different planning priorities. Creating clients as needed, constructing objects directly, and using conditional selection logic could result in fewer classes, though creation rules and selection logic could become duplicated. Factories add classes and spread functionality between more files within the code base that developers must follow when tracing object creation, decreasing overall readability. The strategy design also adds structure, and the current planner accepts the `PlanningStrategy` enum directly, so adding a policy requires changing existing code, but is ultimately a benefit, as it centrallizes all points of adding new planning strategies, increasing maintainability and extensibility.
 
 JUnit and Spring testing support, in-memory repositories, and test stores provide repeatable checks of rules and API behavior without relying on live Firebase for every test. Testing only through the deployed website would exercise the full system, but individual failures would be harder to isolate and external services would need to be available. Automated checks provide feedback during development, while deployed system checks remain necessary to assess the full integration.
 
 ## 5. Design Patterns
 
-
 **Singleton**
 
 Gather needs a shared HTTP transport for repeated Firebase and USDA requests. The singleton pattern provides one client instance for each service, keeping transport creation and configuration in one place.
 
-[FirebaseClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/FirebaseClient.java) and [FoodDataCentralClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralClient.java) use a private constructor, a static holder, and `getInstance()` to share one HTTP transport per class. The shared transport can reuse connections and keeps client configuration centralized. The tradeoff is global access that can make substitution and isolated testing harder. Despite the tradeoff, singleton gives greater control of the API access points, allowing future API rate limiting to reduce cost or prevent the likelihood of API usage rates being hit.
+[FirebaseClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/common/FirebaseClient.java) and [FoodDataCentralClient](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralClient.java) use a private constructor, a static holder, and `getInstance()` to share one HTTP transport per class. The shared transport can reuse connections and keeps client configuration centralized. The tradeoff is that global access can make substitution and isolated testing harder.Despite the tradeoff, singleton gives greater control of the API access points, allowing future API rate limiting to reduce cost or prevent the likelihood of API usage rates being hit.
 
 Figure 4 shows the Firebase singleton. The nested holder creates the instance on first access, and Spring configuration exposes its HTTP transport to the Firebase services.
 
@@ -126,7 +119,7 @@ Figure 4. Firebase singleton participants.
 
 **Factory**
 
-Gather creates ingredients, meals, and plans from user input that must follow consistent rules. Factories centralize that validation and object creation so services do not each need to repeat it. When a creation rule changes, the team can update it in one place and apply it consistently wherever that factory is used.
+Gather creates ingredients, meals, and plans from user input that must follow consistent rules. Factories centralize that validation and object creation so services do not each need to repeat it. When a creation rule changes, the team can update it in one place and apply it consistently wherever that factory is used. It also massively simplifies testing, as all behavior for creating objects exist in the factory class, meaning that only the factory needs to be tested to ensure the propper creation of objects.
 
 [IngredientFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/ingredient/IngredientFactory.java) normalizes names and units, checks quantities and provides defaults. [MealFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/meal/MealFactory.java) validates and merges recipe lines, and [MealPlanFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/MealPlanFactory.java) assembles days and shopping totals. Central creation rules reduce duplication and make valid objects more consistent. 
 
@@ -140,7 +133,7 @@ Figure 5. Ingredient factory participants.
 
 Weekly planning needs to choose meals according to different priorities. The strategy pattern separates that choice from the pantry allocation process, allowing expiry-first and pantry-first selection to share the same planning service.
 
-[MealSelectionStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/MealSelectionStrategy.java) defines selection over evaluated candidates. [PlanningStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/PlanningStrategy.java) implements expiry-first and pantry-first ordering, while [WeeklyMealPlanService](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java) evaluates candidates and invokes `select`. The policies express different priorities without duplicating stock allocation.
+[MealSelectionStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/MealSelectionStrategy.java) defines selection over evaluated candidates. [PlanningStrategy](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/PlanningStrategy.java) implements expiry-first and pantry-first ordering, while [WeeklyMealPlanService](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java) evaluates candidates and invokes `select`. The policies express different priorities without duplicating stock allocation. This pattern makes extending the meal planner with additional planning algorithms straightforward, as the a developer can simply add a new algorithm to PlanningStrategy.java. The downside is that strategy can never truly be implemented in our current software architecture because to add a new meal planning algorithm requires a UI update to give users the option to select it, meaning the design pattern doesn't fully eliminate the need to modify code in multiple areas of the code base.
 
 Figure 6 shows how the planner passes evaluated candidates to the selected enum value. Both selection policies implement the same interface, while the service currently accepts the enum directly.
 
@@ -188,21 +181,65 @@ The recorded results give concrete quality checks: 91 JUnit tests and 13 fronten
 
 ### Test Strategy
 
-For both whitebox and blackbox testing, test cases were manually created and written with AI. Whitebox testing focused on code coverage and blackbox testing focused on behavior.
+We used white-box tests to check internal logic and controller behavior, and black-box tests to check observable behavior through HTTP requests or the browser. AI assisted with designing and writing some cases; the team reviewed the expected results and actual responses. The test plan distinguishes earlier team results from a later local run so the results are not treated as one test session.
 
 #### Whitebox Testing
-JUnit was used to set up and run unit and integration tests. The unit tests called the weekly meal planner directly and checked the results it returned. The integration tests used Spring MockMvc to send requests and check HTTP status codes and values in the JSON responses.
+JUnit was used for unit and integration tests. Unit tests called the weekly planner and controller methods directly. Integration tests used Spring MockMvc to send requests and check HTTP status codes and JSON values.
 
 #### Blackbox Testing
-Python 3 with urllib and json tested HTTP requests and checked responses. The test suite ran the Spring Boot application with Java 21.
+For the added HTTP cases, a Python 3 script used `urllib` and `json` to send requests to a local Spring Boot application running on Java 21 and check status codes and response values. The launcher used the existing in-memory test profile; each added case created and removed its own data. Unless a case specified otherwise, the test date was November 22, 2026. The earlier browser cases required the live app and, where noted, Firebase or USDA configuration.
 
 ### Test Cases and Outcomes
 
 #### Whitebox Testing
-[Whitebox Test Cases](Group_22_Project2_Testing.pdf#page=6)
+
+Table 3a. White-box test cases and outcomes.
+
+| Test | Type | Purpose and result | AI use recorded in the test plan |
+|---|---|---|---|
+| 1. Latest valid weekly-plan start date | Unit | A plan starting December 25, 9999 covers seven days through December 31; a December 26 start is rejected. Passed. | The case was not generated by AI. |
+| 2. Expiration during a weekly plan | Integration | Stock is eligible on its expiration date, then excluded on later plan days. The response uses 1 cup on day one, 0 on day two, and lists 6 cups to buy. Passed. | AI-generated. |
+| 3. Candidate evaluation does not consume unselected stock | Unit | Two recipes compete for 1 cup of rice. Evaluating the unselected recipe does not reserve the rice; the selected plan uses 1 cup and reports 6 cups to buy over the week. Passed. | Handwritten; AI also generated the case. |
+| 4. Unknown planning strategy | Integration | A request using `strategy=UNKNOWN` returns HTTP 400. Passed. | Handwritten; AI also generated the case. |
+| 5. Registration controller response | Unit | `AuthController.register()` returns the mocked identity-service response and invokes the service with the supplied credentials. Passed. | Generated with GPT-6.2 Sol. |
+| 6. Login controller response | Unit | `AuthController.login()` returns the mocked identity-service response and invokes the service with the supplied credentials. Passed. | Based on test 5; no separate AI use recorded. |
 
 #### Blackbox Testing
-[Blackbox Test Cases](Group_22_Project2_Testing.pdf#page=9)
+
+Table 3b. Earlier black-box test cases and outcomes.
+
+| Tests | Scenario | Earlier reported result and scope |
+|---|---|---|
+| 1-2 | Account creation/sign-in, invalid credentials, and unauthenticated access | Signup/login worked; invalid credentials showed an error; unauthenticated access was redirected to login. These scenarios require a configured live app and Firebase account. |
+| 3 | Pantry inventory and persistence | Ingredient fields and quantity changes appeared to persist after reload/sign-in. |
+| 4 | USDA nutrition search | Nutrition information and details appeared for a selected food. Requires a valid USDA key and network access. |
+| 5 | Expiry-status boundaries | Pantry labels matched the tested expiry dates. |
+| 6 | Saved-meal shopping needs by cooking date | On the batch's expiry date, 1 egg was on hand and 2 needed; on the following day, all 3 were needed. Inventory remained unchanged. |
+| 7 | Seven-day planning | A weekly preview was generated, and changing priority affected meal selection. |
+| 8 | Per-user data scope | The earlier test reported each account saw only its own ingredients and meals. The later added HTTP suite did not independently verify live account isolation. |
+
+The 14 added AI-assisted black-box cases (tests 9-22) were run locally on November 22, 2026. All 14 passed in the corrected run:
+
+Table 3c. Added AI-assisted black-box test cases and outcomes.
+
+| Test | Behavior checked | Actual result |
+|---|---|---|
+| 9 | Repeated recipe ingredient lines cannot reuse the same pantry stock; checked with matching and different unit labels. | Total need was 6 eggs and shortfall was 2 in both cases. |
+| 10 | Ingredient names match without case sensitivity; units are ignored, with no conversion. | 2 on hand and 1 to buy. |
+| 11 | Undated pantry ingredients remain eligible. | 2 on hand and 1 to buy. |
+| 12 | Decimal shopping quantities avoid binary-subtraction artifacts. | 0.2 kg on hand and 0.1 kg to buy. |
+| 13 | Invalid and out-of-range cooking dates are rejected. | Dates `2026-02-30`, `0000-01-01`, and `10000-01-01` each returned HTTP 400. |
+| 14 | Empty plans and recipes containing only zero-quantity ingredients. | Both responses had empty `days` and `shoppingList` arrays. |
+| 15 | Pantry quantities are allocated at most once across the week. | Seven days used 2 pantry eggs total and listed 5 to buy. |
+| 16 | Expiry is checked separately for each plan day. | Stock expiring on the start date was used only on day one; daily allocation was `[1,0,0,0,0,0,0]`, with 6 to buy. |
+| 17 | Default strategy and repeated requests. | Calls with omitted strategy matched explicit `EXPIRY_FIRST` and each other. |
+| 18 | Missing or invalid weekly-plan parameters. | Missing start date, impossible date, and unknown strategy each returned HTTP 400. |
+| 19 | Shopping checks and weekly previews do not mutate pantry or saved meals. | Before/after data matched for both planning strategies; 8 eggs remained. |
+| 20 | Weekly shortfalls aggregate matching recipe lines and omit covered ingredients. | One Eggs/item row showed 21 to buy; covered rice did not appear. |
+| 21 | The two strategies apply different priorities. | `EXPIRY_FIRST` selected the recipe using earlier-expiring stock; `PANTRY_FIRST` selected the fully covered recipe. |
+| 22 | Numeric totals beyond the supported range are rejected. | Shopping-list and weekly-plan calculations each returned HTTP 400. |
+
+The initial check for test 9 incorrectly expected two output rows for duplicate recipe lines. Reviewing the response showed that the application correctly combined those lines, so the check was corrected to verify total need and shortage. The corrected run had no confirmed application bugs. Its 14 passing cases measure completion of those scenarios, not full application or code coverage. Results were saved, and temporary test data was removed.
 
 #### Outcome
 Execution and coverage: On December 8, 2026, `mvn -o --batch-mode --no-transfer-progress verify` completed successfully on the local checkout: 184 tests, 0 failures, 0 errors, 0 skipped. JaCoCo reported 699 of 797 lines covered (87.7%) and 319 of 451 branches covered (70.7%) across the 72 analyzed classes. These figures describe this local automated run and instrumented code, not deployed system coverage or proof of defect absence. The initial wrapper attempt could not write to its cache, so installed Maven and cached dependencies were used offline. These results cover the automated test suite; they do not establish production system test results. [Maven configuration](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml).
@@ -216,6 +253,8 @@ Codex assisted with writing test cases to increase code coverage and verify manu
 Codex helped generate the cases and a Python script. Codex turned written requirements into test cases and helped write a repeatable HTTP script. It helped identify less obvious inputs and review responses.
 
 ### Comparative Analysis
+
+Table 3d. Comparison of traditional and AI-assisted testing.
 
 |  | Traditional Testing | AI-Assisted Testing |
 | --- | --- | --- |
@@ -233,16 +272,15 @@ GitHub Actions variables specify the project, identity provider and deployment a
 
 Repository: [Repository](https://github.com/LandonRenaud/cs3300-Group22-project2)
 Live URL: [Deployed Application](https://cs3300-project2-514222.ue.r.appspot.com/)
+Release: [v2.0 Release](https://github.com/LandonRenaud/cs3300-Group22-project2/releases/tag/v2.0)
 
 ## 9. Challenges and Innovations
-
-> **Work needed for full rubric credit:** Add the team?s own evidence of significant technical, team, or AI challenges, how they were addressed, and the distinctive approaches that resulted.
 
 A concrete design challenge is allocation across a whole week. Using the same pantry quantity for every day would understate purchases. The planner evaluates candidates on copies, then deducts the selected meal's stock from its working copy for later days, while leaving the database unchanged. It allocates eligible earlier-expiring batches first. See [WeeklyMealPlanService](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java) and its tests.
 
 Nutrition integration has a different constraint: external records have their own descriptions and measurement basis. The app preserves the user's search phrase as the pantry name, records source and basis, and stores nutrition snapshots. This helps matching while preserving provenance, but does not solve synonyms or unit conversion. The implementation's separate generic and branded searches and timed caches reduce repeated lookups, while a server outage or API quota can still interrupt new searches.
 
-Another limitation is meal-list refresh: the browser requests a shopping list per meal and waits for the cards. Each calculation reads the meal and pantry. The team observed a repeatable delay around seven meals; the cause is not yet established by timing evidence. This architecture is a useful performance investigation target, not proof of a particular bottleneck. **Team input required:** add actual team/AI challenges, decisions and lessons.
+Another limitation is meal-list refresh: the browser requests a shopping list per meal and waits for the cards. Each calculation reads the meal and pantry. The team observed a repeatable delay around seven meals; the cause is not yet established by timing evidence. This architecture is a useful performance investigation target, not proof of a particular bottleneck.
 
 ## 10. Project Outcomes and Evaluation
 
@@ -287,15 +325,13 @@ For future AI use, our team wants to look more into implementing an AI native SD
 
 ## 12. Team Contributions and Professional Presentation
 
-> **Work needed for full rubric credit:** Fill in each member?s contributions, then verify site navigation, figure captions, diagram readability, and working links before submission.
-
 Table 5. Team member contributions.
 
 | Team member | Main contributions (features, components, documents) |
 |---|---|
-| Landon Renaud | Github actions CICD & branch protection, Firebase and USDA API integration, base UI design, ingredient tracking and meal tracking |
-| Renkai Chen |  |
+| Landon Renaud | Github actions CICD & branch protection, Firebase and USDA API integration, base UI design, ingredient tracking and meal tracking, report sections 1, 3, 4, 5, 7 |
+| Renkai Chen | Testing, UI improvements, report sections 9, 10, 11 |
 | Kevin Chen | Documentation, whitebox testing, presentation slides, audience participation questions and answers  |
 | Lijie Liu | Weekly meal planning and shopping lists, cooking-date-aware ingredient checks, saved weekly plans, authentication and persistence regression tests, and Section 6 of the project report |
 | James Tan | Initial ingredient tracking and meal storage, expiry date tracking, meal plan factory, Firebase and USDA singleton clients, MockMvc tests for the food API, and Section 2 of the project report |
-| Sergio Chavez |  |
+| Sergio Chavez | code comments, nutrition UI changes |
