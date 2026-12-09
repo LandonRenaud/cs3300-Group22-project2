@@ -14,7 +14,7 @@ This report documents the implementation in the repository. Team members should 
 6. [AI-Assisted Implementation and Agentic Workflow](#6-ai-assisted-implementation-and-agentic-workflow)
 7. [Testing Strategy, Execution and AI Tool Analysis](#7-testing-strategy-execution-and-ai-tool-analysis)
 8. [Deployment and Delivery](#8-deployment-and-delivery)
-9. [Challenges and Innovations ?](#9-challenges-and-innovations)
+9. [Challenges and Innovations](#9-challenges-and-innovations)
 10. [Project Outcomes and Evaluation](#10-project-outcomes-and-evaluation)
 11. [Future Directions](#11-future-directions)
 12. [Team Contributions and Professional Presentation ?](#12-team-contributions-and-professional-presentation)
@@ -235,14 +235,13 @@ Repository: [Repository](https://github.com/LandonRenaud/cs3300-Group22-project2
 Live URL: [Deployed Application](https://cs3300-project2-514222.ue.r.appspot.com/)
 
 ## 9. Challenges and Innovations
+During the development process, our team ran into two interesting challenges in which we had to solve.
 
-> **Work needed for full rubric credit:** Add the team?s own evidence of significant technical, team, or AI challenges, how they were addressed, and the distinctive approaches that resulted.
+**Double-Counting Pantry Stock**
+When planning out a week of recipes, there may be the case where two recipes require the same ingredients. For example, two recipes both needing 3 eggs. A user could have 3 eggs in their pantry, and each recipe looks like a feasible option individually, when in reality both recipes were planning on using the same 3 eggs. In order to resolve this, we took the approach of simulating the week one day at a time. During each day, the ingredients for recipes that were chosen were crossed out from the pantry, letting the rest of the recipes be evaluated against the remaining pantry items.
 
-A concrete design challenge is allocation across a whole week. Using the same pantry quantity for every day would understate purchases. The planner evaluates candidates on copies, then deducts the selected meal's stock from its working copy for later days, while leaving the database unchanged. It allocates eligible earlier-expiring batches first. See [WeeklyMealPlanService](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/mealplan/WeeklyMealPlanService.java) and its tests.
-
-Nutrition integration has a different constraint: external records have their own descriptions and measurement basis. The app preserves the user's search phrase as the pantry name, records source and basis, and stores nutrition snapshots. This helps matching while preserving provenance, but does not solve synonyms or unit conversion. The implementation's separate generic and branded searches and timed caches reduce repeated lookups, while a server outage or API quota can still interrupt new searches.
-
-Another limitation is meal-list refresh: the browser requests a shopping list per meal and waits for the cards. Each calculation reads the meal and pantry. The team observed a repeatable delay around seven meals; the cause is not yet established by timing evidence. This architecture is a useful performance investigation target, not proof of a particular bottleneck. **Team input required:** add actual team/AI challenges, decisions and lessons.
+**Repeated API calls during lookup**
+When implementing an ingredient search functionality, we noticed that a user using autocomplete during search would generate frequent API calls. To solve this, we implemented a 700ms delay after typing stops before searching, a cache for repeated ingredient lookups, and stored nutrition facts with USDA record IDs to prevent additional lookups.
 
 ## 10. Project Outcomes and Evaluation
 
