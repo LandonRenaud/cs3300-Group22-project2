@@ -1,6 +1,6 @@
 # Project 2 Report: Gather
 
-This report documents the implementation in the repository. Team members should supply their own reflections, project history, AI evidence, and contributions before submission because those facts cannot be reconstructed reliably from source code alone. Required diagrams are pending.
+This report documents the implementation in the repository. Team members should supply their own reflections, project history, AI evidence, and contributions before submission because those facts cannot be reconstructed reliably from source code alone. Architecture and design-pattern diagrams are included in Sections 4 and 5.
 
 ## Contents
 
@@ -11,7 +11,7 @@ This report documents the implementation in the repository. Team members should 
 3. [Requirements and MMFs](#3-requirements-and-mmfs)
 4. [Architecture and Design](#4-architecture-and-design)
 5. [Design Patterns](#5-design-patterns)
-6. [AI-Assisted Implementation and Agentic Workflow ?](#6-ai-assisted-implementation-and-agentic-workflow)
+6. [AI-Assisted Implementation and Agentic Workflow](#6-ai-assisted-implementation-and-agentic-workflow)
 7. [Testing Strategy, Execution and AI Tool Analysis](#7-testing-strategy-execution-and-ai-tool-analysis)
 8. [Deployment and Delivery](#8-deployment-and-delivery)
 9. [Challenges and Innovations ?](#9-challenges-and-innovations)
@@ -150,11 +150,39 @@ Figure 6. Meal selection strategy participants.
 
 ## 6. AI-Assisted Implementation and Agentic Workflow
 
-> **Work needed for full rubric credit:** Document actual prompts, AI outputs, human changes and verification, successes and failures, and measured productivity or quality effects; link the Agentic AI Workflow Report and add the team?s own analysis.
+Our team used AI to help develop and test Gather. The code still had to fit our requirements, pass automated checks, and go through a pull request before joining the main branch. Our earlier [Agentic AI Workflow Report](https://gtvault.sharepoint.com/sites/CS3300Group22/Shared%20Documents/General/Group_22_Agentic_AI_Workflow_Report.docx) is stored in the team's shared folder and requires access to the course team.
 
-An authorized review of a November 19 Codex conversation provides a concrete example of human-directed iteration. The user reported that branded USDA results made ingredient matching unreliable and asked: "Would using a different API be better, or is there a different, more elegant solution?" After discussing options, the user authorized implementation. The user then reported chicken breast still appeared missing, requested removing unit matching, and later asked to prioritize generic food results while retaining branded searches and adding autocomplete to meal creation. They also adjusted the autocomplete delay from one second to 700 ms. Current evidence of the resulting design is in [food-search.js](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/resources/static/food-search.js), [FoodDataCentralProvider](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/food/FoodDataCentralProvider.java), and [MealFactory](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/src/main/java/com/cs3300/project2/meal/MealFactory.java). The conversation shows the human identifying defects and directing revisions; it does not establish which edits were typed manually or how much time was saved. The user also pasted a failing `MealServiceTest.shoppingListComparesAgainstPantry` result after the change, demonstrating that automated verification exposed a discrepancy requiring attention. The current test run below establishes the present suite result, not precisely when or how that historical failure was fixed.
+The examples below show how we used task instructions, AI-generated changes, testing, and human feedback during development.
 
-This is a bounded workflow: a human defined a food-matching problem and constrained the behavior; Codex assisted with design and changes; the human assessed the interface and test output and redirected the work. The session also contains a correction asking the agent not to implement changes when only a question was asked. That illustrates why task boundaries and human oversight mattered. A separate Agentic AI Workflow Report was not located in the repository; the team should add its link. **Team input required:** add other actual tools, prompts, output, manual changes and measured time or defect evidence. The team's analysis and reflections must be its own writing under the assignment instructions.
+### Example 1: Connecting expiration dates to shopping lists
+
+On November 21, we asked Codex to check what still needed development, complete one important part, and create a PR on a suitable branch. We also asked it to check our previously shared project plan. This helped keep the task tied to our four MMFs.
+
+Codex identified a gap between the expiry tracker and meal storage: a shopping list could count expired ingredients as available. It added a cooking-date field and updated the backend to exclude food that would already be expired on that date. It also prevented the same stock from being counted twice within one recipe. For example, if a recipe needs three eggs and the pantry has five expired eggs and one usable egg, the result is two eggs to buy.
+
+The development run passed 91 JUnit tests and 13 frontend scenarios using a simulated API. These checks covered date boundaries, decimal quantities, repeated ingredients, and old responses arriving after the user changed the cooking date. The result was [PR #14](https://github.com/LandonRenaud/cs3300-Group22-project2/pull/14). This was a useful AI-assisted change because it connected existing features and checked their behavior together. The local checks did not test a live Firebase connection.
+
+### Example 2: Saving weekly plans and handling a failed deletion
+
+We then asked Codex to complete the next important part. It found that the weekly plan was only a temporary preview and added saving, reopening, and deleting plans. Each saved plan keeps a snapshot of the week's meals and shopping list, so later edits to recipes or pantry items do not change it. Saving or deleting a plan does not change the pantry quantity.
+
+The first version needed a correction. During browser testing, Codex found that refreshing the saved-plan list during a delete request could leave a button disabled if deletion failed. It corrected the recovery logic and repeated the browser checks. This showed why testing only a successful save and reopen was not enough.
+
+We also narrowed the PR scope by asking Codex to include only important files and leave out unnecessary changes. It removed optional README and comment-only edits, leaving 14 feature and test files. After updating the branch with the latest main, the recorded run passed 108 JUnit tests and 26 Chromium scenarios with a simulated API. [PR #15](https://github.com/LandonRenaud/cs3300-Group22-project2/pull/15) contains the saved-plan feature. The follow-up instruction kept the PR focused on the feature, while Codex made the code changes and ran the checks.
+
+### Example 3: Adding authentication and persistence tests
+
+On December 1, we asked Codex to review the Project 2 requirements and identify remaining work. The review found that the core features were present, but some important behavior was not directly covered by the existing tests. The normal test profile disabled the authentication filter, and several tests used in-memory repositories instead of the Firebase repository code. We asked Codex to develop the proposed tests and put the work into separate PRs.
+
+Codex added 30 authentication and session cases in [PR #22](https://github.com/LandonRenaud/cs3300-Group22-project2/pull/22). These covered protected requests, user-context cleanup, login and token handling, and provider failures. It added 13 ingredient and meal persistence cases in [PR #23](https://github.com/LandonRenaud/cs3300-Group22-project2/pull/23), covering saved fields, updates and deletes, and records with the same ID under different users. Both PRs added tests without changing production code.
+
+The tests used mocked HTTP responses and storage. They exercised the application's authentication and persistence logic, but did not verify live Firebase rules or an actual server restart. This distinction mattered when deciding what the passing tests proved.
+
+### Results and lessons
+
+In these sessions, Codex could inspect related files, implement a change across the frontend and backend, run checks, and revise a failed case. Human input set the task, pointed it back to the project requirements, and corrected the scope. The saved-plan example also showed a limitation: working feature code could still have a failure-state bug that needed another test and revision.
+
+The recorded results give concrete quality checks: 91 JUnit tests and 13 frontend scenarios for PR #14, 108 JUnit tests and 26 browser scenarios for PR #15, and 43 new regression cases across PRs #22 and #23. These are results from those development runs, not a new test run for this report. We did not record comparable manual-only implementation times for these tasks, so these results do not establish a percentage of time saved or show that AI produced fewer defects. For our project, these examples support using AI together with clear requirements, focused PRs, automated tests, and human review.
 
 ## 7. Testing Strategy, Execution and AI Tool Analysis
 
@@ -177,7 +205,7 @@ Python 3 with urllib and json tested HTTP requests and checked responses. The te
 [Blackbox Test Cases](Group_22_Project2_Testing.pdf#page=9)
 
 #### Outcome
-Execution and coverage: On December 8, 2026, `mvn -o --batch-mode --no-transfer-progress verify` completed successfully on the local checkout: 184 tests, 0 failures, 0 errors, 0 skipped. JaCoCo reported 699 of 797 lines covered (87.7%) and 319 of 451 branches covered (70.7%) across the 72 analyzed classes. These figures describe this local automated run and instrumented code, not deployed system coverage or proof of defect absence. The initial wrapper attempt could not write to its cache, so installed Maven and cached dependencies were used offline. The tests in Table 3 all passed in this run; their assertions, rather than a production system test, define the observed cases. [Maven configuration](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml).
+Execution and coverage: On December 8, 2026, `mvn -o --batch-mode --no-transfer-progress verify` completed successfully on the local checkout: 184 tests, 0 failures, 0 errors, 0 skipped. JaCoCo reported 699 of 797 lines covered (87.7%) and 319 of 451 branches covered (70.7%) across the 72 analyzed classes. These figures describe this local automated run and instrumented code, not deployed system coverage or proof of defect absence. The initial wrapper attempt could not write to its cache, so installed Maven and cached dependencies were used offline. These results cover the automated test suite; they do not establish production system test results. [Maven configuration](https://github.com/LandonRenaud/cs3300-Group22-project2/blob/main/project2/pom.xml).
 
 ### AI Tools in Testing
 
@@ -204,7 +232,7 @@ The application uses Java 21 on App Engine Standard as described in [app.yaml](h
 GitHub Actions variables specify the project, identity provider and deployment account. GitHub secrets supply Firebase configuration (Database URL and API) and FDC API key as application environment variables.
 
 Repository: [Repository](https://github.com/LandonRenaud/cs3300-Group22-project2)
-Live URL: [Deployed Application](https://cs3300-project2-514222.ue.r.appspot.com/) 
+Live URL: [Deployed Application](https://cs3300-project2-514222.ue.r.appspot.com/)
 
 ## 9. Challenges and Innovations
 
@@ -268,6 +296,6 @@ Table 5. Team member contributions.
 | Landon Renaud | Github actions CICD & branch protection, Firebase and USDA API integration, base UI design, ingredient tracking and meal tracking |
 | Renkai Chen |  |
 | Kevin Chen | Documentation, whitebox testing, presentation slides, audience participation questions and answers  |
-| Lijie Liu |  |
+| Lijie Liu | Weekly meal planning and shopping lists, cooking-date-aware ingredient checks, saved weekly plans, authentication and persistence regression tests, and Section 6 of the project report |
 | James Tan | Initial ingredient tracking and meal storage, expiry date tracking, meal plan factory, Firebase and USDA singleton clients, MockMvc tests for the food API, and Section 2 of the project report |
 | Sergio Chavez |  |
