@@ -35,6 +35,7 @@ class FoodControllerTest {
 
     @Test
     void searchReturnsGenericAndBrandedMatches() throws Exception {
+        // Verify both USDA data types and their optional brand metadata.
         when(provider.search("oats")).thenReturn(List.of(
                 new FoodSearchResult("123", "Oats, rolled", "Foundation", null, 379.0),
                 new FoodSearchResult("456", "Instant Oatmeal", "Branded", "Acme Foods", null)));
@@ -52,6 +53,7 @@ class FoodControllerTest {
 
     @Test
     void searchTrimsTheQueryBeforeCallingTheProvider() throws Exception {
+        // HTTP search should trim the query before provider delegation.
         when(provider.search("oats")).thenReturn(List.of());
 
         mvc.perform(get("/api/foods/search").param("q", "  oats  "))
@@ -62,6 +64,7 @@ class FoodControllerTest {
 
     @Test
     void missingBlankOrOneCharacterQueriesReturnNothingWithoutCallingUsda() throws Exception {
+        // Missing, blank, and one-character searches return empty arrays locally.
         mvc.perform(get("/api/foods/search"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$", hasSize(0)));
@@ -76,6 +79,7 @@ class FoodControllerTest {
 
     @Test
     void overlongQueriesAreRejectedWithoutCallingUsda() throws Exception {
+        // Oversized search text fails at the controller before provider use.
         mvc.perform(get("/api/foods/search").param("q", "x".repeat(101)))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.detail").value("Search text must be 100 characters or fewer"));
@@ -84,6 +88,7 @@ class FoodControllerTest {
 
     @Test
     void usdaFailuresDuringSearchReturnBadGateway() throws Exception {
+        // USDA search failures should become a clear 502 response.
         when(provider.search("oats"))
                 .thenThrow(new FoodDataException("USDA search limit reached. Please wait and try again."));
 
@@ -94,6 +99,7 @@ class FoodControllerTest {
 
     @Test
     void detailsReturnNutritionWithBasisAndSource() throws Exception {
+        // Detail responses include nutrition, basis, and source attribution.
         when(provider.findDetails("123")).thenReturn(new FoodDetails("123", "Oats, rolled",
                 new NutritionInfo(379, 13.2, 67.7, 6.5),
                 new NutritionBasis(100, "g", null),
@@ -113,6 +119,7 @@ class FoodControllerTest {
 
     @Test
     void invalidFoodIdsReturnBadRequest() throws Exception {
+        // Invalid FDC identifiers are reported as bad requests.
         when(provider.findDetails("abc"))
                 .thenThrow(new IllegalArgumentException("A valid USDA food ID is required"));
 
@@ -123,6 +130,7 @@ class FoodControllerTest {
 
     @Test
     void usdaFailuresDuringDetailsLookupReturnBadGateway() throws Exception {
+        // USDA detail lookup failures should become a clear 502 response.
         when(provider.findDetails("123"))
                 .thenThrow(new FoodDataException("USDA food data is temporarily unavailable (HTTP 503)"));
 
