@@ -33,10 +33,12 @@ import com.jayway.jsonpath.JsonPath;
 @AutoConfigureMockMvc
 @Import(MealControllerTest.FixedClockConfiguration.class)
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_EACH_TEST_METHOD)
+// Integration tests for meal CRUD and shopping-list HTTP endpoints.
 class MealControllerTest {
 
     @TestConfiguration
     static class FixedClockConfiguration {
+        // Provides deterministic local time for date-sensitive shopping tests.
         @Bean
         @Primary
         Clock shoppingListClock() {
@@ -56,6 +58,7 @@ class MealControllerTest {
     private MockMvc mvc;
 
     private String createMeal() throws Exception {
+        // Create the common fried-rice fixture and return its generated ID.
         String body = mvc.perform(post("/api/meals").contentType(MediaType.APPLICATION_JSON).content(FRIED_RICE))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.name").value("Fried Rice"))
@@ -67,6 +70,7 @@ class MealControllerTest {
 
     @Test
     void createListSearchAndGet() throws Exception {
+        // Exercise creation, listing, search, and detail retrieval.
         String id = createMeal();
 
         mvc.perform(get("/api/meals")).andExpect(jsonPath("$", hasSize(1)));
@@ -78,6 +82,7 @@ class MealControllerTest {
 
     @Test
     void shoppingListUsesPantry() throws Exception {
+        // Compare the recipe against pantry quantities, names, and units.
         String id = createMeal();
         mvc.perform(post("/api/ingredients").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"eggs\", \"quantity\": 1}"))
@@ -93,6 +98,7 @@ class MealControllerTest {
 
     @Test
     void shoppingListUsesTodayOrTheRequestedCookingDateWithoutChangingInventory() throws Exception {
+        // Verify expiration-date filtering for today, a future date, and repeated reads.
         String id = createMeal();
         String ingredient = mvc.perform(post("/api/ingredients").contentType(MediaType.APPLICATION_JSON)
                         .content("""
@@ -124,6 +130,7 @@ class MealControllerTest {
 
     @Test
     void shoppingListRejectsInvalidCookingDatesAndUnknownMeals() throws Exception {
+        // Invalid dates and missing meal IDs must return client/not-found errors.
         String id = createMeal();
         for (String date : List.of("not-a-date", "2026-02-30", "11/21/2026", "0000-01-01", "+10000-01-01")) {
             mvc.perform(get("/api/meals/" + id + "/shopping-list").param("onDate", date))
@@ -135,6 +142,7 @@ class MealControllerTest {
 
     @Test
     void shoppingListRejectsOverflowingPantryTotals() throws Exception {
+        // Combined pantry quantities that exceed numeric limits are rejected.
         String id = createMeal();
         for (int i = 0; i < 2; i++) {
             mvc.perform(post("/api/ingredients").contentType(MediaType.APPLICATION_JSON)
@@ -148,6 +156,7 @@ class MealControllerTest {
 
     @Test
     void updateAndDelete() throws Exception {
+        // Replacing a meal clears omitted notes and can then delete the meal.
         String id = createMeal();
 
         mvc.perform(put("/api/meals/" + id).contentType(MediaType.APPLICATION_JSON)
@@ -162,6 +171,7 @@ class MealControllerTest {
 
     @Test
     void mealWithoutIngredientsIsRejected() throws Exception {
+        // A meal must contain at least one ingredient.
         mvc.perform(post("/api/meals").contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"Air\", \"ingredients\": []}"))
                 .andExpect(status().isBadRequest())

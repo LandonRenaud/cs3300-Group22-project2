@@ -41,6 +41,7 @@ import tools.jackson.databind.json.JsonMapper;
 
 @SpringBootTest
 @ActiveProfiles("test")
+// Exercises the Firebase-backed repository through an in-memory HTTP response.
 class RealtimeDatabaseSavedWeeklyMealPlanRepositoryTest {
     private static final String PLAN_ID = "11111111-1111-4111-8111-111111111111";
     private static final String SHARED_PLAN_ID = "22222222-2222-4222-8222-222222222222";
@@ -54,6 +55,7 @@ class RealtimeDatabaseSavedWeeklyMealPlanRepositoryTest {
 
     @BeforeEach
     void setUp() throws Exception {
+        // A mock HTTP client captures repository requests and serves the test database.
         UserContext.clear();
         http = mock(HttpClient.class);
         when(http.send(any(HttpRequest.class),
@@ -68,6 +70,7 @@ class RealtimeDatabaseSavedWeeklyMealPlanRepositoryTest {
 
     @Test
     void roundTripsTheFullSnapshotThroughJsonAndANewRepositoryInstance() {
+        // Verify JSON fields and the Firebase document path after a write and reopen.
         UserContext.set("user-a", "token-a+value");
         SavedWeeklyMealPlan saved = snapshot(PLAN_ID, "Breakfast \"special\"");
 
@@ -99,6 +102,7 @@ class RealtimeDatabaseSavedWeeklyMealPlanRepositoryTest {
 
     @Test
     void isolatesReadsWritesAndDeletesForUsersWithTheSamePlanId() {
+        // Reuse one plan ID across users to verify complete user-data isolation.
         SavedWeeklyMealPlan first = snapshot(SHARED_PLAN_ID, "User A breakfast");
         SavedWeeklyMealPlan second = snapshot(SHARED_PLAN_ID, "User B breakfast");
         RealtimeDatabaseSavedWeeklyMealPlanRepository repository = repository();
@@ -135,6 +139,7 @@ class RealtimeDatabaseSavedWeeklyMealPlanRepositoryTest {
 
     @Test
     void requiresAnAuthenticatedIdentityBeforeAccessingStorage() {
+        // Every repository operation must stop before making an HTTP request without identity.
         RealtimeDatabaseSavedWeeklyMealPlanRepository repository = repository();
         assertThrows(IllegalStateException.class, repository::findAll);
         assertThrows(IllegalStateException.class, () -> repository.findById(PLAN_ID));
@@ -150,6 +155,7 @@ class RealtimeDatabaseSavedWeeklyMealPlanRepositoryTest {
     }
 
     private SavedWeeklyMealPlan snapshot(String id, String mealName) {
+        // Build a complete seven-day snapshot for JSON and round-trip assertions.
         LocalDate start = LocalDate.of(2026, 11, 23);
         Meal meal = new Meal("meal-1", mealName, "Use fresh eggs", List.of(new MealIngredient("Eggs", 2, "item")));
         List<WeeklyMealPlan.Day> days = IntStream.range(0, 7).mapToObj(offset -> {
@@ -163,6 +169,7 @@ class RealtimeDatabaseSavedWeeklyMealPlanRepositoryTest {
 
     @SuppressWarnings("unchecked")
     private HttpResponse<String> respond(HttpRequest request) {
+        // Simulate Firebase collection, document, put, and delete operations.
         requests.add(request);
         String path = request.uri().getRawPath();
         String body;
