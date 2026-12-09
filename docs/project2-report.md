@@ -262,7 +262,7 @@ Table 5. Team member contributions.
 |---|---|
 | Landon Renaud | Github actions CICD & branch protection, Firebase and USDA API integration, base UI design, ingredient tracking and meal tracking |
 | Renkai Chen |  |
-| Kevin Chen |  |
+| Kevin Chen | Documentation, whitebox testing, presentation slides, audience participation questions and answers  |
 | Lijie Liu |  |
 | James Tan |  |
 | Sergio Chavez |  |
