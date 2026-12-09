@@ -1,0 +1,77 @@
+<?xml version='1.0' encoding='utf-8'?>
+<mxfile host="app.diagrams.net" agent="Codex" version="24.7.17">
+  <diagram name="Firebase singleton" id="firebase-singleton">
+    <mxGraphModel dx="1100" dy="800" grid="1" gridSize="10" guides="1" tooltips="1" connect="1" arrows="1" fold="1" page="1" pageScale="1" pageWidth="1169" pageHeight="827" math="0" shadow="0">
+      <root>
+        <mxCell id="0" />
+        <mxCell id="1" parent="0" />
+        <mxCell id="config" value="&lt;b&gt;FirebaseConfiguration&lt;/b&gt;" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="30" y="65" width="280" height="90" as="geometry" />
+        </mxCell>
+        <mxCell id="client" value="&lt;b&gt;FirebaseClient&lt;/b&gt;" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="390" y="45" width="320" height="145" as="geometry" />
+        </mxCell>
+        <mxCell id="holder" value="&lt;b&gt;FirebaseClient.Holder&lt;/b&gt;" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="390" y="260" width="320" height="85" as="geometry" />
+        </mxCell>
+        <mxCell id="http" value="&lt;b&gt;HttpClient&lt;/b&gt;" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="440" y="435" width="220" height="70" as="geometry" />
+        </mxCell>
+        <mxCell id="identity" value="&lt;b&gt;FirebaseIdentityService&lt;/b&gt;" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="25" y="430" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="documents" value="&lt;b&gt;RealtimeDatabaseDocuments&lt;/b&gt;" style="swimlane;html=1;startSize=30;horizontal=1;rounded=0;collapsible=0;whiteSpace=wrap;align=center;verticalAlign=middle;fillColor=#ffffff;swimlaneFillColor=#ffffff;strokeColor=#29304a;fontSize=13;" vertex="1" parent="1">
+          <mxGeometry x="795" y="430" width="280" height="80" as="geometry" />
+        </mxCell>
+        <mxCell id="edge0" value="calls getInstance" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.45;" edge="1" parent="1" source="config" target="client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge1" value="accesses INSTANCE" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;dashed=1;dashPattern=6 4;noEdgeStyle=1;exitX=0.25;exitY=1;entryX=0.25;entryY=0;" edge="1" parent="1" source="client" target="holder">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge2" value="stores INSTANCE" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;noEdgeStyle=1;exitX=0.75;exitY=0;entryX=0.75;entryY=1;" edge="1" parent="1" source="holder" target="client">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge3" value="holds transport" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;noEdgeStyle=1;exitX=1;exitY=0.7;entryX=0.5;entryY=0;" edge="1" parent="1" source="client" target="http">
+          <mxGeometry relative="1" as="geometry">
+            <Array as="points">
+              <mxPoint x="750" y="146" />
+              <mxPoint x="750" y="390" />
+              <mxPoint x="550" y="390" />
+            </Array>
+          </mxGeometry>
+        </mxCell>
+        <mxCell id="edge5" value="holds" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;noEdgeStyle=1;exitX=1;exitY=0.5;entryX=0;entryY=0.5;" edge="1" parent="1" source="identity" target="http">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="edge6" value="holds" style="rounded=0;html=1;jettySize=auto;strokeColor=#29304a;fontSize=12;endArrow=open;endFill=0;noEdgeStyle=1;exitX=0;exitY=0.5;entryX=1;entryY=0.5;" edge="1" parent="1" source="documents" target="http">
+          <mxGeometry relative="1" as="geometry" />
+        </mxCell>
+        <mxCell id="config_body" value="~ firebaseHttpClient() : HttpClient" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="config">
+          <mxGeometry x="0" y="30" width="280.0" height="60.0" as="geometry" />
+        </mxCell>
+        <mxCell id="client_fields" value="- http : HttpClient" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="client">
+          <mxGeometry x="0" y="30" width="320.0" height="26" as="geometry" />
+        </mxCell>
+        <mxCell id="client_separator" value="" style="line;direction=east;strokeWidth=1;strokeColor=#29304a;html=1;" vertex="1" parent="client">
+          <mxGeometry x="0" y="56" width="320.0" height="1" as="geometry" />
+        </mxCell>
+        <mxCell id="client_methods" value="- FirebaseClient()&lt;br&gt;+ getInstance() : FirebaseClient {static}&lt;br&gt;+ http() : HttpClient" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="client">
+          <mxGeometry x="0" y="56" width="320.0" height="89.0" as="geometry" />
+        </mxCell>
+        <mxCell id="holder_body" value="- INSTANCE : FirebaseClient {static}" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="holder">
+          <mxGeometry x="0" y="30" width="320.0" height="55.0" as="geometry" />
+        </mxCell>
+        <mxCell id="http_body" value="Java HTTP transport" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="http">
+          <mxGeometry x="0" y="30" width="220.0" height="40.0" as="geometry" />
+        </mxCell>
+        <mxCell id="identity_body" value="- http : HttpClient" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="identity">
+          <mxGeometry x="0" y="30" width="280.0" height="50.0" as="geometry" />
+        </mxCell>
+        <mxCell id="documents_body" value="- http : HttpClient" style="text;html=1;whiteSpace=wrap;overflow=hidden;align=left;verticalAlign=top;spacingLeft=8;spacingTop=4;strokeColor=none;fillColor=none;fontSize=13;" vertex="1" parent="documents">
+          <mxGeometry x="0" y="30" width="280.0" height="50.0" as="geometry" />
+        </mxCell>
+      </root>
+    </mxGraphModel>
+  </diagram>
+</mxfile>
